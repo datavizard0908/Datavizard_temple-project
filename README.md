@@ -49,8 +49,30 @@ data/
   reference/    審核後的對照表（主神正規化、原鄉）
 scripts/        資料處理腳本，依編號順序執行
 reports/        資料體檢報告，先看 reports/SUMMARY.md
-site/           網站（目前是資料預覽頁）
+docs/           說明文件（見下方「文件」）
+site/           網站：目前只有 3d.html（3D 地理預覽）
+  data/           網站讀的資料（07、09 產生）
+  models/         臺北 3D 名廟模型 GLB（09 產生）
+  terrain/        內政部 20 m DTM 地形圖磚（10 產生）
+run_update.bat    一鍵更新資料與 3D 模型（Windows，雙擊）
+start_preview.bat 一鍵開預覽伺服器（Windows，雙擊）
 ```
+
+### 組員最常改的檔案
+
+| 想做的事 | 改這個檔 | 改完 |
+|---|---|---|
+| 補或修正某間廟的位置 | `reports/coords_manual.csv`（填 緯度lat、經度lon） | 雙擊 `run_update.bat` |
+| 查證、修改 3D 名廟介紹卡 | `data/reference/temple_stories.csv` | 雙擊 `run_update.bat` |
+| 指定主神英文名 | `data/reference/deity_english.csv` | 雙擊 `run_update.bat` |
+| 指定廟名英文 | `data/reference/manual_english.csv` | 雙擊 `run_update.bat` |
+
+### 文件
+
+- `docs/3d_resource_guide.html`：3D 資源包（給組員看的總覽頁）
+- `docs/地理資訊對齊說明.md`：廟宇點位與 3D 模型怎麼對到地圖上（白話版）
+- `docs/原鄉延伸層級查證.md`：原鄉「延伸」層級六尊神明的查證紀錄與來源
+- `docs/3d_models_on_map.md`、`docs/3D建築與地理資訊_資料評估與預覽頁.md`：3D 技術筆記與資料評估
 
 ### 重跑資料流程
 
@@ -65,18 +87,31 @@ python -m venv .venv
 4. `scripts/04_check_coords.py`：座標落區檢查。需先把國土測繪中心鄉鎮界（#7441）的 `TOWN_MOI_*` 解壓到 `data/raw/town_boundary/`
 5. `scripts/05_geocode_fix.py`：用 OSM Nominatim 補有問題的座標（每秒 1 次，有快取，全量約 30–40 分鐘）
 6. `scripts/06_build_clean.py`：產生分析用資料與網站資料。需先把村里界（#7438）的 `VILLAGE_NLSC_*` 解壓到 `data/raw/village_boundary/`
+7. `scripts/07_enrich.py`：主神大類與英文名、英文廟名（Wikidata → 拼音）、座標補點與更正、3D 名廟介紹卡 → `site/data/`
+8. （沒有 08）
+9. `scripts/09_kmz_to_glb.py`：下載臺北市宗教建築 3D 模型（#121136）並轉成 GLB → `site/models/`、`site/data/models.json`（約 5–10 分鐘）
+10. `scripts/10_dtm_to_tiles.py`：內政部 20 m DTM（#176927）轉成地形圖磚 → `site/terrain/`。要先手動下載 757 MB 的全台 DTM，做法寫在腳本開頭。地形不常變，平常不用重跑
+
+一般只需要重跑 07 和 09：Windows 雙擊 `run_update.bat` 即可。
 
 ### 看預覽頁
+
+Windows：雙擊 `start_preview.bat`，視窗不要關。其他系統：
 
 ```bash
 python -m http.server 8765 --directory site
 ```
 
-然後開 http://localhost:8765
+然後開 http://localhost:8765/3d.html 。資料更新後畫面沒變，按 `Ctrl + Shift + R`。
 
 ### 資料來源與授權
 
 - 寺廟：內政部〈全國宗教資訊系統資料－寺廟〉（data.gov.tw #8203），政府資料開放授權條款第 1 版
 - 鄉鎮界、村里界：國土測繪中心（#7441、#7438），政府資料開放授權條款第 1 版
 - 部分補點座標：© OpenStreetMap 貢獻者，ODbL（`coord_source` 為 `nominatim_*` 的列）
-- 底圖：OpenFreeMap © OpenMapTiles © OpenStreetMap 貢獻者
+- 部分補點座標：Google 地圖地標（`google_maps`）、國土測繪中心門牌定位（`nlsc_*`）
+- 臺北名廟 3D 模型：臺北市政府民政局〈臺北市宗教建築3D模型庫〉（data.gov.tw #121136），政府資料開放授權條款第 1 版
+- 地形：內政部〈2025年版全臺灣20公尺網格數值地形模型DTM資料〉（data.gov.tw #176927），政府資料開放授權條款第 1 版
+- 歷史地圖：中央研究院人社中心 GIS 專題中心〈臺北百年歷史地圖〉，CC BY-NC（僅限非商業使用）
+- 英文廟名：Wikidata（CC0）
+- 底圖與城市建物：OpenFreeMap © OpenMapTiles © OpenStreetMap 貢獻者

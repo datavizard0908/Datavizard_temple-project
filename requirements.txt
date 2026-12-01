@@ -3,3 +3,8 @@ requests
 tabulate
 shapely
 pyshp
+pypinyin
+pillow
+numpy
+tifffile
+pyproj
