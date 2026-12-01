@@ -1,0 +1,229 @@
+<title>臺北 3D 名廟資源包</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 一欄式手冊，章節由上而下＝組員實際使用順序（先打開→再找檔→再看待辦）；沿用專案 3d.html 的朱紅、金、木色 */
+:root{
+  --bg:#F6EEE6; --surface:#FFF9F3; --ink:#2A1810; --muted:#7A5E4A;
+  --red:#B8402F; --gold:#9A6E14; --jade:#2F7A5E; --line:rgba(122,94,74,.25); --chip:#EFE2D3;
+  --kai:"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1B100B; --surface:#271710; --ink:#F2E2C6; --muted:#BFA283;
+  --red:#DE5A47; --gold:#DDB257; --jade:#7DBBA0; --line:rgba(221,178,87,.25); --chip:#33201555; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1B100B; --surface:#271710; --ink:#F2E2C6; --muted:#BFA283;
+  --red:#DE5A47; --gold:#DDB257; --jade:#7DBBA0; --line:rgba(221,178,87,.25); --chip:#33201555; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:920px;margin:0 auto}
+header{padding-block:40px 24px;border-bottom:3px double var(--line)}
+.eyebrow{color:var(--red);font-size:12.5px;letter-spacing:.18em;font-weight:700}
+h1{font-family:var(--kai);font-size:clamp(30px,6vw,44px);margin:4px 0 10px;color:var(--gold);letter-spacing:.06em;text-wrap:balance;line-height:1.25}
+.lead{max-width:62ch;margin:0;color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font-variant-numeric:tabular-nums}
+.stats div{display:flex;align-items:baseline;gap:6px}
+.stats b{font-family:var(--kai);font-size:28px;color:var(--red)}
+.stats span{color:var(--muted);font-size:13px}
+section{padding-block:28px 4px}
+h2{font-family:var(--kai);font-size:24px;margin:0 0 4px;color:var(--ink);text-wrap:balance}
+h2 small{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:65ch}
+ol.steps{margin:0;padding-left:1.4em;display:grid;gap:8px}
+code,.path{font-family:var(--mono);font-size:13px;background:var(--chip);padding:1px 6px;border-radius:3px;word-break:break-all}
+.warn{border-left:3px solid var(--red);padding:8px 12px;margin:14px 0 0;background:var(--surface);max-width:70ch}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.page{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.page.main{border-top:3px solid var(--red)}
+.page h3{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.page p{margin:0;font-size:14px}
+.page .url{font-family:var(--mono);font-size:12.5px;color:var(--gold);word-break:break-all}
+.pill{font-size:11.5px;font-weight:700;padding:0 8px;border-radius:999px;border:1px solid currentColor;letter-spacing:.04em;white-space:nowrap}
+.pill.ok{color:var(--jade)} .pill.wait{color:var(--gold)} .pill.old{color:var(--muted)} .pill.bad{color:var(--red)}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);letter-spacing:.08em;font-weight:700;background:var(--chip);white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .sub{display:block;color:var(--muted);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:2px 10px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.filters button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.search{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.search input{font:inherit;padding:4px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:4px;min-width:0;flex:1;max-width:280px}
+.search span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.orig{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.flag{color:var(--red);font-size:12px;white-space:nowrap}
+a{color:var(--gold)}
+.todo{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.todo li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--surface);border:1px solid var(--line);padding:10px 14px}
+.todo li .pill{align-self:start;margin-top:3px}
+.todo li p{margin:0;min-width:0}
+.todo li .who{grid-column:2;color:var(--muted);font-size:13px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">神明住在哪裡？・組員共用資料</div>
+  <h1>臺北 3D 名廟資源包</h1>
+  <p class="lead">這頁整理專案目前所有和 3D 有關的東西：怎麼在自己電腦打開預覽、每個檔案放在哪裡、31 間名廟的模型清單，以及還沒做完的事。效果還沒修好，這裡記錄的是 2026-12-01 的現況。</p>
+  <div class="stats">
+    <div><b>31</b><span>間寺廟有 3D 模型</span></div>
+    <div><b>39</b><span>個寺廟模型檔（含分棟）</span></div>
+    <div><b>11</b><span>個臺北市行政區</span></div>
+    <div><b>≈78 MB</b><span>網頁用 GLB 總量</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>在自己電腦打開預覽</h2>
+  <p class="intro">模型檔（.glb）只能從本機伺服器讀，直接雙擊 html 會讀不到，所以要先開伺服器。</p>
+  <ol class="steps">
+    <li>拿到整個 <span class="path">Temple project</span> 資料夾（目前在組長電腦 <span class="path">D:\Claude Tool\Temple project</span>）。</li>
+    <li>雙擊資料夾裡的 <code>start_preview.bat</code>。跳出黑色視窗後不要關，關掉預覽就停了。</li>
+    <li>用瀏覽器打開下面任一頁，例如 <span class="path">http://localhost:8765/3d.html</span>。</li>
+    <li>模型或資料更新後畫面沒變：按 <code>Ctrl + Shift + R</code> 強制重新整理。</li>
+  </ol>
+  <p class="warn"><b>注意：</b>3D 相關的檔案（模型、3d.html、轉檔腳本）還沒推上 GitHub，從 repo clone 下來的版本沒有這些東西。要先 commit 推上去，組員才拿得到。沒有裝 Python 的組員，<code>start_preview.bat</code> 會找不到 python，要先安裝 Python 3。</p>
+</section>
+
+<section>
+  <h2>預覽頁<small>site/3d.html</small></h2>
+  <p class="intro">網站目前只保留這一頁。舊的 2D 預覽（index.html）、deck.gl 原型（map3d.html）、單一模型檢視（models.html）已在 2026-12-01 移除。</p>
+  <div class="pages">
+    <div class="page main">
+      <h3>3d.html <span class="pill wait">待驗證</span></h3>
+      <p class="url">localhost:8765/3d.html</p>
+      <p>真實地形、全台廟宇（依原鄉或神明大類上色）、城市立體建物、臺北 3D 名廟、1895–1944 歷史地圖。左側清單點廟名會飛過去並打開介紹卡。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>檔案放在哪裡</h2>
+  <p class="intro">路徑都從專案資料夾算起。標「可以改」的是組員可以直接編輯的檔案，其他是腳本產生的，手改會被下次重跑蓋掉。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>內容</th><th>位置</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>原始 3D 模型</td><td><span class="path">data/raw/3d_kmz/*.kmz</span></td><td>臺北市政府民政局提供的 SketchUp 匯出檔，43 個</td></tr>
+      <tr><td>網頁用 3D 模型</td><td><span class="path">site/models/*.glb</span></td><td>由 KMZ 轉出，網頁直接讀這些</td></tr>
+      <tr><td>模型清單</td><td><span class="path">site/data/models.json</span></td><td>每個模型的廟名、分棟、經緯度、朝向、大小、面數</td></tr>
+      <tr><td>模型對照表 <span class="pill ok">可以改</span></td><td><span class="path">data/reference/taipei_3d_models.csv</span></td><td>模型連結 ↔ 寺廟編號 ↔ 登記名稱</td></tr>
+      <tr><td>名廟介紹卡內容 <span class="pill ok">可以改</span></td><td><span class="path">data/reference/temple_stories.csv</span></td><td>創建年份、遷徙故事、信眾祈求（中英文）、出處、查證狀態。<b>31 間已有初稿，待查證</b></td></tr>
+      <tr><td>全台廟宇點位</td><td><span class="path">site/data/temples_site.geojson</span><br><span class="path">site/data/temples_detail.json</span></td><td>地圖點位；點廟時才載入詳細資料</td></tr>
+      <tr><td>轉檔腳本</td><td><span class="path">scripts/09_kmz_to_glb.py</span></td><td>KMZ → GLB，並產生 models.json</td></tr>
+      <tr><td>資料整合腳本</td><td><span class="path">scripts/07_enrich.py</span></td><td>主神大類、英文名、座標補點，並把介紹卡 CSV 轉成網頁用的 JSON</td></tr>
+      <tr><td>一鍵更新</td><td><span class="path">run_update.bat</span></td><td>改完 CSV 後雙擊：裝套件 → 跑 07 → 跑 09</td></tr>
+      <tr><td>地形圖磚</td><td><span class="path">site/terrain/</span></td><td>內政部 20 m DTM 轉成，約 82 MB；由 scripts/10_dtm_to_tiles.py 產生</td></tr>
+      <tr><td>原鄉查證</td><td><span class="path">docs/原鄉延伸層級查證.md</span></td><td>延伸層級六尊神明的查證方法、結果與來源</td></tr>
+      <tr><td>對齊說明（白話）</td><td><span class="path">docs/地理資訊對齊說明.md</span></td><td>廟宇點位與 3D 模型怎麼對到地圖上、目前發現的錯點</td></tr>
+      <tr><td>技術筆記</td><td><span class="path">docs/3d_models_on_map.md</span><br><span class="path">docs/3D建築與地理資訊_資料評估與預覽頁.md</span></td><td>轉檔細節、已修的錯誤、資料評估與選用理由</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>31 間 3D 名廟</h2>
+  <p class="intro">「原鄉」只列有高信心對應的廟，其他留空。標 <span class="flag">▲ 山坡</span> 的模型本身帶有 10–15 m 的坡地，地圖會讓模型最低處貼齊地面。原始模型可以從「來源」欄的連結下載。</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="搜尋廟名或主神" aria-label="搜尋廟名或主神">
+    <span id="count"></span>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="依行政區篩選"></div>
+  <div class="tbl"><table>
+    <thead><tr><th>寺廟</th><th>行政區</th><th>主神</th><th>原鄉</th><th>模型檔</th><th style="text-align:right">大小</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="intro" style="margin-top:10px">模型庫另有 4 個非寺廟模型，網站上排除不顯示：清真寺（大安）、中山基督長老教會、濟南基督長老教會（中正）、李春生紀念基督長老教會（大同）。</p>
+</section>
+
+<section>
+  <h2>圖資來源<small>地形存在專案內，其他網頁開啟時才連線抓取</small></h2>
+  <div class="tbl"><table>
+    <thead><tr><th>圖層</th><th>來源</th><th>授權</th></tr></thead>
+    <tbody>
+      <tr><td>底圖、城市立體建物</td><td>OpenFreeMap（OSM 建物圖層）</td><td>ODbL，標示 © OpenMapTiles © OpenStreetMap 貢獻者</td></tr>
+      <tr><td>地形（已存在專案內，不用連線）</td><td>內政部 2025 年版全臺灣 20 公尺網格 DTM（data.gov.tw #176927），轉成 site/terrain/ 圖磚</td><td>政府資料開放授權條款第 1 版；只涵蓋臺灣本島</td></tr>
+      <tr><td>歷史地圖</td><td>中研院人社中心 GIS 專題中心 臺北百年歷史地圖</td><td>CC BY-NC，課程非商業可用，要標出處；只涵蓋臺北市區</td></tr>
+      <tr><td>3D 名廟模型</td><td><a href="https://data.gov.tw/dataset/121136" target="_blank" rel="noopener">臺北市宗教建築3D模型庫</a>（data.gov.tw #121136）</td><td>政府資料開放授權條款第 1 版</td></tr>
+      <tr><td>廟宇資料</td><td>內政部 全國宗教資訊系統資料－寺廟（#8203）</td><td>政府資料開放授權條款第 1 版</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>還沒做完的事</h2>
+  <p class="intro">2026-12-01 已完成：3d.html 瀏覽器實測、7 間名廟點位改用模型座標、山坡模型不再沉入地面、地形換成內政部 20 m DTM、介紹卡查證。下面是還剩下的事。</p>
+  <ul class="todo">
+    <li><span class="pill wait">待查證</span><p>介紹卡 31 間都有內容並已查證一輪；松山慈惠堂、福佑宮兩間查不到廟方沿革，其他幾間有年份說法不一，都寫在「查證狀態」欄。</p><span class="who">組員可以分工：對照廟方官網或古蹟資料修改 <span class="path">data/reference/temple_stories.csv</span>，改完更新出處與查證狀態，再雙擊 run_update.bat。</span></li>
+    <li><span class="pill wait">待補點</span><p>全台還有 27 間廟只有概略位置（空心圈），自動查詢找不到，需要用 Google 地圖逐一確認。</p><span class="who">填 <span class="path">reports/coords_manual.csv</span>，步驟見 docs/地理資訊對齊說明.md 第 5 節。</span></li>
+    <li><span class="pill wait">待整合</span><p>3D 地圖還沒接進網站第五章「自由探索」，中英雙語介面也還沒做。</p></li>
+    <li><span class="pill old">限制</span><p>地形只涵蓋臺灣本島，澎湖、金門、馬祖在地圖上是平的。</p></li>
+  </ul>
+</section>
+
+<footer>
+  整理日期 2026-12-01。模型清單來自 <span class="path">site/data/models.json</span>，主神與原鄉來自 <span class="path">site/data/temples_site.geojson</span>、<span class="path">temples_detail.json</span>。3D 模型來源：臺北市政府民政局「臺北市宗教建築3D模型庫」，政府資料開放授權條款第 1 版。
+</footer>
+</div>
+
+<script>
+const T=[
+ ["臺北府城隍廟","松山區","城隍爺","",[["105001",1.76]]],
+ ["松山霞海城隍廟","松山區","霞海城隍","泉州府同安縣",[["105002",1.52]]],
+ ["松山慈祐宮","松山區","天上聖母","",[["105003",2.10]]],
+ ["松山奉天宮","信義區","玉皇大帝","",[["110001",2.65]]],
+ ["松山慈惠堂","信義區","瑤池金母","",[["110002",2.21]],1],
+ ["福佑宮","大安區","福德正神","",[["106002",1.72]]],
+ ["行天宮","中山區","關聖帝君","",[["104001",3.90]]],
+ ["劍潭古寺","中山區","觀世音菩薩","",[["104002",1.45]]],
+ ["臨濟護國禪寺","中山區","釋迦牟尼佛","",[["104003",0.75]]],
+ ["文昌宮","中山區","文昌帝君","",[["104004",0.98]]],
+ ["臺灣省城隍廟","中正區","城隍爺","",[["100001",1.03]]],
+ ["淨土宗善導寺","中正區","釋迦牟尼佛","",[["100002_O",0.57,"主體"],["100002_T",0.26,"大雄寶殿"],["100002_P",0.40,"牌坊"],["100002_S",0.13,"附屬"]]],
+ ["東和禪寺","中正區","釋迦牟尼佛","",[["100003_M",1.63,"主建物"],["100003_S",2.43,"鐘樓"]]],
+ ["聖靈寺","中正區","釋迦牟尼佛","",[["100004",0.59]]],
+ ["大龍峒保安宮","大同區","保生大帝","泉州府同安縣",[["103001",3.56]]],
+ ["台北霞海城隍廟","大同區","霞海城隍","泉州府同安縣",[["103002",0.98]]],
+ ["覺修宮","大同區","孚佑帝君","",[["103003",1.78]]],
+ ["台北天后宮","萬華區","天上聖母","",[["108001",4.17]]],
+ ["艋舺青山宮","萬華區","靈安尊王","泉州府惠安縣",[["108002",3.10]]],
+ ["艋舺龍山寺","萬華區","觀世音菩薩","",[["108003",4.77,"主體"],["108003A",0.82,"牌坊"]]],
+ ["艋舺清水巖祖師廟","萬華區","清水祖師","泉州府安溪縣",[["108004",0.64]]],
+ ["指南宮","文山區","孚佑帝君","",[["116001",2.89]],1],
+ ["樟山寺","文山區","觀世音菩薩","",[["116002",1.20]],1],
+ ["護國延平宮","內湖區","延平郡王","",[["114001",4.35]],1],
+ ["開漳聖王廟（碧山巖）","內湖區","開漳聖王","漳州府",[["114002",3.49]],1],
+ ["士林慈諴宮","士林區","天上聖母","",[["111001_01",2.91,"1"],["111001_02",0.98,"2"]]],
+ ["葫蘆寺","士林區","觀世音菩薩","",[["111002",1.15]]],
+ ["芝山巖惠濟宮","士林區","開漳聖王","漳州府",[["111003",1.69,"主體"],["111003_archway",0.86,"牌坊"]],1],
+ ["福星宮","北投區","福德正神","",[["112001",2.22]]],
+ ["關渡宮","北投區","天上聖母","",[["112002",2.07]]],
+ ["北投慈生宮","北投區","神農大帝","",[["112003_01",1.95,"1"],["112003_02",0.42,"2"]]]
+];
+const ORIG_COLOR=o=>o.startsWith("泉州")?"var(--red)":o.startsWith("漳州")?"var(--gold)":"var(--jade)";
+const districts=["全部",...new Set(T.map(t=>t[1]))];
+let cur="全部";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  const q=document.getElementById("q").value.trim();
+  const list=T.filter(t=>(cur==="全部"||t[1]===cur)&&(!q||t[0].includes(q)||t[2].includes(q)));
+  document.getElementById("rows").innerHTML=list.map(([n,d,g,o,parts,hill])=>{
+    const size=parts.reduce((a,p)=>a+p[1],0).toFixed(2);
+    const files=parts.map(p=>`<span class="sub">${esc(p[0])}.glb${p[2]?`（${esc(p[2])}）`:""} · <a href="https://canet.civil.taipei/tp90-1/model/${encodeURIComponent(p[0])}.kmz" target="_blank" rel="noopener">來源</a></span>`).join("");
+    return `<tr><td><b>${esc(n)}</b>${hill?` <span class="flag">▲ 山坡</span>`:""}${parts.length>1?`<span class="sub">${parts.length} 棟</span>`:""}</td><td>${esc(d)}</td><td>${esc(g)}</td><td>${o?`<span class="orig" style="background:${ORIG_COLOR(o)}"></span>${esc(o)}`:`<span class="sub">—</span>`}</td><td>${files}</td><td class="num">${size} MB</td></tr>`;
+  }).join("")||`<tr><td colspan="6">找不到符合的廟，換個關鍵字或選「全部」。</td></tr>`;
+  document.getElementById("count").textContent=`顯示 ${list.length} / ${T.length} 間`;
+}
+const f=document.getElementById("filters");
+f.innerHTML=districts.map(d=>`<button type="button" aria-pressed="${d===cur}" data-d="${d}">${d}</button>`).join("");
+f.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.d;f.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();});
+document.getElementById("q").addEventListener("input",render);
+render();
+</script>
