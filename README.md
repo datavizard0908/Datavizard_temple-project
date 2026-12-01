@@ -6,11 +6,7 @@
 
 三位成員共用同一個 GitHub 帳號（`datavizard0908`），commit 訊息或 PR 說明請寫上是誰做的。
 
-| 成員 | 負責項目 |
-| --- | --- |
-| Javiis | （待補充） |
-| Paul | （待補充） |
-| Wendy | （待補充） |
+成員：Javiis、Paul、Wendy
 
 ## 開始使用
 
