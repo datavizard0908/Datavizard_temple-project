@@ -72,6 +72,7 @@ start_preview.bat 一鍵開預覽伺服器（Windows，雙擊）
 - `docs/3d_resource_guide.html`：3D 資源包（給組員看的總覽頁）
 - `docs/地理資訊對齊說明.md`：廟宇點位與 3D 模型怎麼對到地圖上（白話版）
 - `docs/原鄉延伸層級查證.md`：原鄉「延伸」層級六尊神明的查證紀錄與來源
+- `docs/故事B與C_決定紀錄.md`：故事 B 的尺度與範圍、故事 C 俗名對照表（`data/reference/temple_aliases.csv`）
 - `docs/3d_models_on_map.md`、`docs/3D建築與地理資訊_資料評估與預覽頁.md`：3D 技術筆記與資料評估
 
 ### 重跑資料流程
