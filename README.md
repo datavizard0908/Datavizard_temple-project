@@ -54,6 +54,7 @@ site/           網站：目前只有 3d.html（3D 地理預覽）
   terrain/        內政部 20 m DTM 地形圖磚（10 產生）
 run_update.bat    一鍵更新資料與 3D 模型（Windows，雙擊）
 start_preview.bat 一鍵開預覽伺服器（Windows，雙擊）
+prototype/      互動網頁設計原型（3D 捲動故事，示範資料），說明見 prototype/README.md
 ```
 
 ### 組員最常改的檔案
