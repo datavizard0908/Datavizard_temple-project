@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="data/story_temples.js"></script>
 <style>
 :root{
   --bg:#F2E4CE; --surface:#FBF2E3; --ink:#2A160E; --muted:#6A4C3A;
@@ -459,7 +460,7 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
     <div class="labels" id="labels"></div>
     <div class="bm-layer" id="bmStory"></div>
     <div class="legend" id="legend"></div>
-    <p class="map-note"><span data-l="zh">示範資料，地形與海岸線為示意</span><span data-l="en">Demo data; terrain and coastline are approximate</span></p>
+    <p class="map-note"><span data-l="zh">廟宇：內政部全國宗教資訊系統（僅含登記寺廟）；第二章年份、第四章便利商店為示範資料；地形與海岸線為示意</span><span data-l="en">Temples: Ministry of the Interior religious registry (registered temples only). Chapter 2 years and Chapter 4 store counts are demo data; terrain and coastline are approximate</span></p>
     <div class="nogl-msg"><span data-l="zh">這個瀏覽器無法顯示 3D 畫面，文字內容仍可往下閱讀。</span><span data-l="en">This browser can’t show the 3D view, but you can still read the story below.</span></div>
     <div class="xplore" id="xplore">
   <div class="e-head">
@@ -491,9 +492,8 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
     </div>
     <details class="about">
       <summary><span data-l="zh">關於資料</span><span data-l="en">About the data</span></summary>
-      <p data-l="zh">這是給資料組對接用的原型。廟名、位置、年份與比較數字都是示範用假資料；神明的原鄉與族群、時間軸上的歷史事件採一般常見說法，正式版以資料組整理的資料為準。</p>
-      <p data-l="en">This prototype is for handing off to the data team. Temple names, locations, years and comparison figures are demo data. Deities’ homelands and communities, and the historical events on the timeline, follow commonly cited accounts; the final version will use the data team’s research.</p>
-      <p><span data-l="zh">預計欄位：</span><span data-l="en">Planned fields: </span><code>temples.csv</code>（temple_id、name、deity_id、lng、lat、county、district、founded_year、year_estimated、address、source）<span data-l="zh">與</span><span data-l="en">and</span> <code>deities.csv</code>（deity_id、name、aliases、origin_place、origin_lng、origin_lat、group、desc）。</p>
+      <p data-l="zh">廟名、主祀神明、地址與位置來自內政部〈全國宗教資訊系統資料－寺廟〉，依政府資料開放授權條款第 1 版使用，只含向政府登記的寺廟。少數廟宇的位置經過補點或更正。原始資料沒有建廟年份，時間軸目前沒有作用。神明的原鄉與族群採一般常見說法。</p>
+      <p data-l="en">Temple names, main deities, addresses and locations come from the Ministry of the Interior’s national religious registry (Open Government Data License v1) and include registered temples only. A few locations were filled in or corrected. The registry has no founding years, so the timeline does nothing for now. Deities’ homelands and communities follow commonly cited accounts.</p>
     </details>
   </aside>
   <button class="btn filter-toggle only-mobile" id="openF" type="button"><span data-l="zh">篩選與搜尋</span><span data-l="en">Filter and search</span></button>
@@ -516,7 +516,7 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
           <p class="lead" data-l="zh">台灣有上萬間廟。廟裡的神明從哪裡來，又跟著誰落腳在哪裡？</p>
           <p class="lead" data-l="en">Taiwan has more than ten thousand temples. Where did their gods come from, and who carried them here?</p>
           <p class="en" data-l="zh">Where Do the Gods Live?</p>
-          <span class="badge"><span data-l="zh">互動原型：目前使用示範資料</span><span data-l="en">Interactive prototype: demo data</span></span>
+          <span class="badge"><span data-l="zh">互動原型：廟宇為真實資料，部分章節仍為示範</span><span data-l="en">Interactive prototype: real temple data, some chapters still demo</span></span>
           <p class="cue"><span data-l="zh">往下捲動，跟著香火渡海</span><span data-l="en">Scroll down to follow the incense across the strait</span> <span>↓</span></p>
         </div>
       </header>
@@ -525,8 +525,8 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
     <div class="step" data-step="s1"><article class="card"><svg class="ico" aria-hidden="true"><use href="#i-lantern"/></svg>
       <h2 data-l="zh">每一盞燈，都是一間廟</h2>
       <h2 data-l="en">Every light is a temple</h2>
-      <p data-l="zh">夜裡的台灣亮著 <strong class="nAll"></strong> 盞燈，每一盞代表一間廟（示範資料）。真實世界裡，台灣登記有案的寺廟超過一萬間。</p>
-      <p data-l="en">At night, Taiwan glows with <strong class="nAll"></strong> lights, each one a temple (demo data). In reality, Taiwan has more than ten thousand registered temples.</p>
+      <p data-l="zh">夜裡的台灣亮著 <strong class="nAll"></strong> 盞燈，每一盞代表一間向政府登記的寺廟。路邊的土地公祠、私人神壇大多沒有登記，真實的數字還要更多。</p>
+      <p data-l="en">At night, Taiwan glows with <strong class="nAll"></strong> lights, each one a registered temple. Most roadside Earth God shrines and private altars are not registered, so the real number is even higher.</p>
       <p class="note" data-l="zh">山越高，燈越少；燈火集中在西部平原與河口。</p>
       <p class="note" data-l="en">The higher the mountains, the fewer the lights. They cluster on the western plains and at river mouths.</p>
     </article></div>
@@ -631,7 +631,7 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
       <p class="bigstat" id="stat11"></p>
       <p data-l="zh">土地公沒有單一原鄉，哪裡有聚落、哪裡有田，就有一間守護那片土地的小廟。地圖上還亮著的，就是土地公廟。</p>
       <p data-l="en">The Earth God has no single homeland: wherever there is a village or a field, there is a small shrine guarding it. The lights still glowing on the map are Earth God shrines.</p>
-      <p class="note"><span data-l="zh">數字為示範資料。</span><span data-l="en">Figures are demo data.</span></p>
+      <p class="note"><span data-l="zh">只計登記寺廟；沒有登記的路邊土地公祠不在其中，真實比例更高。</span><span data-l="en">Registered temples only. Unregistered roadside Earth God shrines are not counted, so the real share is higher.</span></p>
     </article></div>
 
     <div class="step" data-step="s12"><article class="card">
@@ -640,7 +640,7 @@ html[data-lang="en"] .bigstat{font-family:var(--sans);font-weight:700}
       <p data-l="zh">柱子越高，該區的廟越多；每一段顏色是一位神明所占的比例。</p>
       <p data-l="en">The taller the column, the more temples in that region. Each colored band is one god’s share.</p>
       <ul class="share" id="share12"></ul>
-      <p class="note"><span data-l="zh">數字為示範資料。</span><span data-l="en">Figures are demo data.</span></p>
+      <p class="note"><span data-l="zh">只計登記寺廟。</span><span data-l="en">Registered temples only.</span></p>
     </article></div>
 
     <div class="step" data-step="s13"><article class="card">
@@ -741,13 +741,14 @@ const VIEWS = {tw:[[119.95,21.85],[122.05,25.35]], basin:[[121.36,24.915],[121.6
 
 /* ===== 神明表（對應 deities.csv） ===== */
 const DEITIES = [
-  {deity_id:'mazu', name:'媽祖', aliases:'天上聖母、天后', origin_place:'福建莆田湄洲', origin_short:'湄洲', origin_lng:119.13, origin_lat:25.07, group:'跨族群，沿海移民共同信仰', desc:'航海守護神，渡海移民最普遍帶來的信仰。', color:'#C2362B', colorDark:'#E8604F'},
+  {deity_id:'mazu', name:'媽祖', aliases:'天上聖母、天后', origin_place:'福建莆田湄洲', origin_short:'湄洲', origin_lng:119.13, origin_lat:25.07, group:'沿海各地的移民', desc:'航海守護神，渡海移民最普遍帶來的信仰。', color:'#C2362B', colorDark:'#E8604F'},
   {deity_id:'baosheng', name:'保生大帝', aliases:'大道公、吳真人', origin_place:'福建泉州同安（白礁）', origin_short:'白礁', origin_lng:117.95, origin_lat:24.48, group:'泉州同安人', desc:'宋代名醫吳夲，被奉為醫神。', color:'#2F7D68', colorDark:'#4FB394'},
   {deity_id:'qingshui', name:'清水祖師', aliases:'祖師公', origin_place:'福建泉州安溪', origin_short:'安溪', origin_lng:118.10, origin_lat:25.15, group:'泉州安溪人', desc:'宋代高僧陳普足，安溪移民的守護神。', color:'#3D5A8F', colorDark:'#86A2DA'},
   {deity_id:'kaizhang', name:'開漳聖王', aliases:'陳聖王', origin_place:'福建漳州', origin_short:'漳州', origin_lng:117.65, origin_lat:24.51, group:'漳州人', desc:'唐代開發漳州的將領陳元光。', color:'#C47F12', colorDark:'#E7A93F'},
   {deity_id:'sanshan', name:'三山國王', aliases:'', origin_place:'廣東潮州揭西', origin_short:'揭西', origin_lng:115.83, origin_lat:23.43, group:'粵東客家人與潮州人', desc:'巾山、明山、獨山三座山的山神。', color:'#7B4FA3', colorDark:'#B08BD6'},
   {deity_id:'guangze', name:'廣澤尊王', aliases:'郭聖王', origin_place:'福建泉州南安', origin_short:'南安', origin_lng:118.32, origin_lat:25.10, group:'泉州南安人', desc:'南安鳳山寺供奉的郭忠福。', color:'#B04C7C', colorDark:'#E08BB2'},
-  {deity_id:'tudi', name:'福德正神', aliases:'土地公', origin_place:'', origin_short:'', origin_lng:null, origin_lat:null, group:'各族群普遍信仰', desc:'守護一方土地，聚落有多少，土地公廟就有多少。', color:'#6E5B3A', colorDark:'#C2B08A'}
+  {deity_id:'tudi', name:'福德正神', aliases:'土地公', origin_place:'', origin_short:'', origin_lng:null, origin_lat:null, group:'各族群普遍信仰', desc:'守護一方土地，聚落有多少，土地公廟就有多少。', color:'#6E5B3A', colorDark:'#C2B08A'},
+  {deity_id:'other', name:'其他神明', aliases:'', origin_place:'', origin_short:'', origin_lng:null, origin_lat:null, group:'', desc:'觀世音菩薩、玄天上帝、關聖帝君、王爺等其他神明。', color:'#A39A8C', colorDark:'#7D766B'}
 ];
 const DMAP = Object.fromEntries(DEITIES.map(d => [d.deity_id, d]));
 const col = id => isDark() ? DMAP[id].colorDark : DMAP[id].color;
@@ -758,10 +759,11 @@ const DEN = {
   kaizhang:{name:'Kaizhang Shengwang', short:'Kaizhang Shengwang', aliases:'Sacred King Chen', origin_place:'Zhangzhou, Fujian', origin_short:'Zhangzhou', group:'Zhangzhou people', desc:'Chen Yuanguang, the Tang-dynasty general who developed Zhangzhou.'},
   sanshan:{name:'Three Mountain Kings', short:'Three Mountain Kings', aliases:'gods of Mounts Jin, Ming and Du', origin_place:'Jiexi, Chaozhou, Guangdong', origin_short:'Jiexi', group:'Hakka and Chaozhou people from eastern Guangdong', desc:'Mountain gods of Mount Jin, Mount Ming and Mount Du.'},
   guangze:{name:'Guangze Zunwang', short:'Guangze Zunwang', aliases:'Sacred King Guo', origin_place:'Nan’an, Quanzhou, Fujian', origin_short:'Nan’an', group:'Nan’an people from Quanzhou', desc:'Guo Zhongfu, worshipped at Fengshan Temple in Nan’an.'},
-  tudi:{name:'Fude Zhengshen', short:'Earth God', aliases:'Tudigong, the Earth God', origin_place:'', origin_short:'', group:'people of every community', desc:'Guardian of a patch of land: wherever there is a settlement, there is an Earth God shrine.'}
+  tudi:{name:'Fude Zhengshen', short:'Earth God', aliases:'Tudigong, the Earth God', origin_place:'', origin_short:'', group:'people of every community', desc:'Guardian of a patch of land: wherever there is a settlement, there is an Earth God shrine.'},
+  other:{name:'Other gods', short:'Other gods', aliases:'', origin_place:'', origin_short:'', group:'', desc:'Guanyin, Xuantian Shangdi, Guan Yu, the Royal Lords and many more.'}
 };
 const DF = (d, k) => LANG === 'en' ? DEN[d.deity_id][k] : d[k];
-const shortName = d => LANG === 'en' ? DEN[d.deity_id].short : (d.deity_id === 'tudi' ? '土地公' : d.name);
+const shortName = d => LANG === 'en' ? DEN[d.deity_id].short : (d.deity_id === 'tudi' ? '土地公' : d.deity_id === 'other' ? '其他' : d.name);
 const PN = {
   '基隆市':'Keelung','台北市':'Taipei','新北市':'New Taipei','桃園市':'Taoyuan','新竹縣市':'Hsinchu','苗栗縣':'Miaoli','台中市':'Taichung','彰化縣':'Changhua','南投縣':'Nantou','雲林縣':'Yunlin','嘉義縣市':'Chiayi','台南市':'Tainan','高雄市':'Kaohsiung','屏東縣':'Pingtung','宜蘭縣':'Yilan','花蓮縣':'Hualien','台東縣':'Taitung',
   '萬華區':'Wanhua','大同區':'Datong','中正區':'Zhongzheng','中山區':'Zhongshan','士林區':'Shilin','北投區':'Beitou','內湖區':'Neihu','信義區':'Xinyi','文山區':'Wenshan','板橋區':'Banqiao','新莊區':'Xinzhuang','三重區':'Sanchong','蘆洲區':'Luzhou','永和區':'Yonghe','中和區':'Zhonghe','新店區':'Xindian','三峽區':'Sanxia','淡水區':'Tamsui',
@@ -771,26 +773,31 @@ const PN = {
 };
 const pn = x => LANG === 'en' ? (PN[x] || x) : x;
 
-/* ===== 假資料產生器（正式版改為讀取 CSV） ===== */
+/* ===== 真實資料（內政部全國宗教資訊系統；由 scripts/11_build_story_data.py 產生 data/story_temples.js） ===== */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const rng = mulberry32(20261110);
-const gauss = () => { let u = 0, v = 0; while(!u) u = rng(); while(!v) v = rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
-const pick = arr => arr[Math.floor(rng()*arr.length)];
-function weighted(obj){ const e = Object.entries(obj); let r = rng()*d3.sum(e, x => x[1]); for(const [k, w] of e){ if((r -= w) <= 0) return k; } return e[0][0]; }
-function nearestBy(list, lng, lat, fl, fa){ let best = null, bd = Infinity; for(const c of list){ const d = ((fl(c) - lng)*COS)**2 + (fa(c) - lat)**2; if(d < bd){ bd = d; best = c; } } return best; }
-const CLUSTERS = {
-  mazu:[[120.20,23.00,.12,6],[120.32,23.47,.12,4],[120.32,23.58,.08,4],[120.45,24.07,.1,4],[120.62,24.33,.08,4],[120.97,24.80,.1,2],[121.48,25.06,0,3,'basin'],[121.75,24.72,.07,2],[120.36,22.68,.1,4],[120.52,22.50,.1,3],[121.56,23.95,.05,1],[121.10,22.78,.05,1]],
-  baosheng:[[120.22,23.02,.12,7],[120.33,23.47,.1,3],[121.515,25.07,0,4,'basin'],[120.36,22.68,.1,2],[120.48,24.05,.1,2]],
-  qingshui:[[121.37,24.93,0,4,'basin'],[121.50,25.04,0,3,'basin'],[121.28,24.94,.07,2],[120.22,23.0,.1,2],[120.36,22.68,.1,1]],
-  kaizhang:[[121.74,24.70,.07,6],[121.53,25.09,0,4,'basin'],[121.27,24.95,.08,2],[120.62,24.15,.1,1],[120.47,24.05,.1,1]],
-  sanshan:[[120.55,22.68,.1,6],[121.02,24.72,.12,5],[121.20,24.88,.08,3],[121.73,24.67,.06,3],[120.55,23.95,.08,2],[121.45,25.035,0,2,'basin']],
-  guangze:[[120.20,23.0,.1,3],[120.35,23.70,.1,2],[121.49,25.035,0,3,'basin'],[120.47,24.05,.08,1]],
-  tudi:[[120.22,23.02,.15,8],[120.33,23.47,.15,5],[120.45,23.80,.15,5],[120.50,24.05,.12,6],[120.68,24.18,.15,8],[120.95,24.70,.15,6],[121.25,24.92,.12,6],[121.74,24.70,.08,4],[120.36,22.70,.15,8],[120.55,22.55,.12,5],[121.56,23.92,.06,2],[121.12,22.80,.06,2],[120.85,23.90,.12,3],[120.62,23.30,.15,3]]
-};
-const TOTAL = {mazu:300, baosheng:150, qingshui:60, kaizhang:70, sanshan:130, guangze:50, tudi:700};
-const COUNTIES = [['基隆市',121.74,25.13],['桃園市',121.25,24.93],['新竹縣市',121.0,24.78],['苗栗縣',120.85,24.55],['台中市',120.68,24.18],['彰化縣',120.50,24.03],['南投縣',120.90,23.85],['雲林縣',120.40,23.70],['嘉義縣市',120.40,23.45],['台南市',120.25,23.05],['高雄市',120.38,22.75],['屏東縣',120.55,22.45],['宜蘭縣',121.75,24.70],['花蓮縣',121.55,23.85],['台東縣',121.10,22.85],['新北市',121.62,24.95]];
-const DISTRICTS = [['台北市','萬華區',121.499,25.035],['台北市','大同區',121.513,25.063],['台北市','中正區',121.519,25.032],['台北市','中山區',121.533,25.064],['台北市','士林區',121.525,25.092],['台北市','北投區',121.501,25.132],['台北市','內湖區',121.589,25.080],['台北市','信義區',121.565,25.033],['台北市','文山區',121.557,24.992],['新北市','板橋區',121.462,25.012],['新北市','新莊區',121.450,25.036],['新北市','三重區',121.488,25.062],['新北市','蘆洲區',121.473,25.085],['新北市','永和區',121.515,25.008],['新北市','中和區',121.499,24.995],['新北市','新店區',121.540,24.968],['新北市','三峽區',121.369,24.934],['新北市','淡水區',121.443,25.170]];
+const SD = window.STORY_DATA || {counties:[], towns:[], deities:[], origins:[''], districts:[], rows:[]};
+if(!window.STORY_DATA) console.error('讀不到 data/story_temples.js，請先執行 scripts/11_build_story_data.py');
+SD.counties.forEach(c => { PN[c[0]] = c[1]; });
+SD.towns.forEach(t => { if(t[2] && !PN[t[1]]) PN[t[1]] = t[2]; });
+const STORY_C = new Set(['臺北市', '新北市']);  // 第二、三章的範圍：臺北市與新北市
+const TEMPLES = SD.rows.map(r => {
+  const t = SD.towns[r[6]], dz = SD.deities[r[3]], county = SD.counties[t[0]][0];
+  return {temple_id:r[0], name:r[1], name_en:r[2] || r[1], deity:dz[0], deity_en:dz[1] || dz[0], deity_id:dz[2],
+    lng:r[4], lat:r[5], county, town:t[1], district:STORY_C.has(county) ? t[1] : '', origin:SD.origins[r[7]], address:r[8],
+    founded_year:null, year_estimated:false, addrNo:r[0]%300, wx:wx(r[4]), wy:wy(r[5]), ev:true};
+});
+const BASIN = TEMPLES.filter(p => p.district);
+const DISTRICTS = SD.districts.map(d => { const t = SD.towns[d[0]]; return [SD.counties[t[0]][0], t[1], d[1], d[2]]; });
 const DIST_BY_NAME = Object.fromEntries(DISTRICTS.map(d => [d[1], {county:d[0], name:d[1], lng:d[2], lat:d[3]}]));
+/* 第一章遷移弧線的落點：這位神明的廟在各縣市的中位數位置，權重＝間數 */
+const CLUSTERS = Object.fromEntries(DEITIES.map(d => [d.deity_id,
+  d3.rollups(TEMPLES.filter(p => p.deity_id === d.deity_id), v => [d3.median(v, p => p.lng), d3.median(v, p => p.lat), 0, v.length], p => p.county).map(x => x[1])]));
+const HAS_YEARS = TEMPLES.some(p => p.founded_year != null);  // 原始資料沒有建廟年份；之後若補上年份，時間軸會自動恢復作用
+const tname = p => LANG === 'en' ? p.name_en : p.name;
+const tdeity = p => LANG === 'en' ? p.deity_en : p.deity;
+const tplace = p => LANG === 'en' ? `${pn(p.town)}, ${pn(p.county)}` : p.county + p.town;
+const addr = p => p.address;
+/* 地名標籤與城市量體（示意）用的聚落位置 */
 const SETTLE = [
   {name:'淡水',lng:121.443,lat:25.170,s:.012,n:14,y:[1700,1900],d:{mazu:4,qingshui:3,tudi:4}},
   {name:'新莊',lng:121.452,lat:25.036,s:.010,n:18,y:[1720,1880],d:{mazu:3,sanshan:3,tudi:4,guangze:1}},
@@ -808,51 +815,6 @@ const SETTLE = [
   {name:'東區',lng:121.560,lat:25.040,s:.012,n:16,y:[1940,2015],d:{tudi:5,mazu:1,guangze:1}},
   {name:'北投',lng:121.505,lat:25.132,s:.010,n:10,y:[1800,1980],d:{tudi:4,mazu:1,kaizhang:1}}
 ];
-const P1 = '福慈保鎮興龍聖德安靈永和清護崇集'.split(''), P2 = '安德福聖雲山興靈濟元天明善順'.split('');
-function makeName(id){
-  if(id === 'tudi' && rng() < .55) return pick(P1) + pick(P2) + '福德祠';
-  if(id === 'qingshui' && rng() < .5) return pick(P1) + pick(P2) + '巖';
-  return pick(P1) + pick(P2) + pick(['宮','宮','宮','廟','殿']);
-}
-const BB = {x0:121.33, x1:121.68, y0:24.88, y1:25.22};
-const inBB = (lng, lat) => lng > BB.x0 && lng < BB.x1 && lat > BB.y0 && lat < BB.y1;
-const TEMPLES = []; let seq = 1;
-function addTemple(o){
-  o.temple_id = 'T' + String(seq++).padStart(4, '0');
-  o.addrNo = 1 + Math.floor(rng()*300);
-  o.source = '示範假資料';
-  o.wx = wx(o.lng); o.wy = wy(o.lat); o.ev = true;
-  TEMPLES.push(o);
-}
-DEITIES.forEach(d => {
-  const cl = CLUSTERS[d.deity_id].filter(c => !c[4]);
-  const tw = d3.sum(cl, c => c[3]);
-  cl.forEach(c => {
-    const n = Math.round(TOTAL[d.deity_id]*c[3]/tw);
-    for(let i = 0; i < n; i++){
-      let lng, lat, ok = false;
-      for(let t = 0; t < 40 && !ok; t++){
-        lng = c[0] + gauss()*c[2]; lat = c[1] + gauss()*c[2]*.85;
-        ok = d3.polygonContains(TW, [lng, lat]) && !inBB(lng, lat);
-      }
-      if(!ok) continue;
-      const y = Math.min(2020, 1680 + Math.floor(340*Math.pow(rng(), 1.15)));
-      const cty = nearestBy(COUNTIES, lng, lat, x => x[1], x => x[2]);
-      addTemple({name:makeName(d.deity_id), deity_id:d.deity_id, lng, lat, county:cty[0], district:'', founded_year:y, year_estimated:y < 1895 && rng() < .6});
-    }
-  });
-});
-SETTLE.forEach(s => {
-  for(let i = 0; i < s.n; i++){
-    const lng = s.lng + gauss()*s.s, lat = s.lat + gauss()*s.s*.9;
-    const id = weighted(s.d);
-    const y = Math.round(s.y[0] + (s.y[1] - s.y[0])*Math.pow(rng(), 1.3));
-    const dist = nearestBy(DISTRICTS, lng, lat, x => x[2], x => x[3]);
-    addTemple({name:makeName(id), deity_id:id, lng, lat, county:dist[0], district:dist[1], founded_year:y, year_estimated:y < 1895 && rng() < .6});
-  }
-});
-const BASIN = TEMPLES.filter(p => p.district);
-const addr = p => LANG === 'en' ? `No. ${p.addrNo}, Demo Rd., ${p.district ? pn(p.district) + ', ' : ''}${pn(p.county)}` : `${p.county}${p.district}示範路${p.addrNo}號`;
 onLang(() => document.querySelectorAll('.nAll').forEach(el => { el.textContent = NUM(TEMPLES.length); }));
 
 /* ===== 大廟資料（3D 用；整理自公開資料，待資料組核對） ===== */
@@ -1550,8 +1512,9 @@ const S3 = HAS3D ? (function(){
   function districtStats(){
     const c = DIST_BY_NAME[dist10];
     const near = TEMPLES.filter(p => distKm(p, c) <= 1.5);
-    const counts = d3.rollups(near, v => v.length, p => p.deity_id).sort((a, b) => b[1] - a[1]);
-    return {c, near, counts, oldest:d3.least(near, p => p.founded_year), closest:d3.least(near, p => distKm(p, c))};
+    const counts = d3.rollups(near, v => v.length, p => p.deity).sort((a, b) => b[1] - a[1]);
+    const origins = near.filter(p => p.origin).sort((a, b) => distKm(a, c) - distKm(b, c));
+    return {c, near, counts, origins, closest:d3.least(near, p => distKm(p, c))};
   }
   function applyState(id){
     current = id; curState = STATES[id]; hiList = curState.hi ? curState.hi() : null;
@@ -1579,7 +1542,7 @@ const S3 = HAS3D ? (function(){
     routeWant = curState.route ? 1 : 0; if(routeWant && routeProg === 0) routeT0 = performance.now()/1000;
     colGroups.forEach(g => { g.want = (g.kind === 'reg' && curState.regions) || (g.kind === 'store' && curState.stores) ? 1 : 0; g.t0 = delayBase + g.delay; });
     if(curState.district){
-      const {oldest, closest} = districtStats(); haloPicks = [oldest, closest].filter(Boolean);
+      const {origins, closest} = districtStats(); haloPicks = [closest, origins.find(p => p !== closest)].filter(Boolean);
     } else haloPicks = (curState.explore && EX_SEL) ? [EX_SEL] : [];
     legendEl.classList.toggle('on', !!curState.legend);
     legendEl.querySelectorAll('div').forEach(el => { el.querySelector('.dot').style.background = col(el.dataset.id); el.classList.toggle('dim', !!hiList && !hiList.includes(el.dataset.id)); });
@@ -1819,14 +1782,18 @@ const S3 = HAS3D ? (function(){
 
   /* 卡片互動 */
   const chips7 = $('chips7'), note7 = $('note7');
-  const buildChips7 = () => { chips7.innerHTML = DEITIES.map(d => `<button type="button" class="chip" data-id="${d.deity_id}" aria-pressed="false"><span class="dot"></span>${shortName(d)}</button>`).join(''); };
+  const buildChips7 = () => { chips7.innerHTML = DEITIES.filter(d => d.deity_id !== 'other').map(d => `<button type="button" class="chip" data-id="${d.deity_id}" aria-pressed="false"><span class="dot"></span>${shortName(d)}</button>`).join(''); };
   buildChips7();
   function render7(){
     chips7.querySelectorAll('.chip').forEach(b => { b.setAttribute('aria-pressed', b.dataset.id === sel7); b.querySelector('.dot').style.background = col(b.dataset.id); });
-    const d = DMAP[sel7], n = TEMPLES.filter(p => p.deity_id === sel7).length;
+    const d = DMAP[sel7], n = NUM(TEMPLES.filter(p => p.deity_id === sel7).length);
     note7.textContent = LANG === 'en'
-      ? (d.origin_place ? `${DF(d, 'name')}: from ${DF(d, 'origin_place')}, brought to Taiwan mainly by ${DF(d, 'group')}. ${DF(d, 'desc')} The demo data includes ${n}.` : `${DF(d, 'name')} (${DF(d, 'aliases')}): no single homeland. ${DF(d, 'desc')} The demo data includes ${n}.`)
-      : (d.origin_place ? `${d.name}：原鄉在${d.origin_place}，主要由${d.group}帶來台灣。${d.desc}示範資料中有 ${n} 間。` : `${d.name}（${d.aliases}）：沒有單一原鄉。${d.desc}示範資料中有 ${n} 間。`);
+      ? (d.origin_place ? `${DF(d, 'name')}: from ${DF(d, 'origin_place')}, brought to Taiwan mainly by ${DF(d, 'group')}. ${DF(d, 'desc')} Taiwan has ${n} registered temples to this god.`
+        : d.deity_id === 'other' ? `${DF(d, 'desc')} Together they account for ${n} registered temples.`
+        : `${DF(d, 'name')} (${DF(d, 'aliases')}): no single homeland. ${DF(d, 'desc')} Taiwan has ${n} registered temples to this god.`)
+      : (d.origin_place ? `${d.name}：原鄉在${d.origin_place}，主要由${d.group}帶來台灣。${d.desc}全台登記的有 ${n} 間。`
+        : d.deity_id === 'other' ? `${d.desc}合計 ${n} 間登記寺廟。`
+        : `${d.name}（${d.aliases}）：沒有單一原鄉。${d.desc}全台登記的有 ${n} 間。`);
   }
   chips7.addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; sel7 = b.dataset.id; render7(); ARCS.forEach(a => a.want = 0); if(current === 's7') applyState('s7'); });
   render7();
@@ -1847,29 +1814,31 @@ const S3 = HAS3D ? (function(){
   updateYear();
 
   const sel10 = $('dist10'), res10 = $('result10');
-  const buildSel10 = () => { sel10.innerHTML = ['台北市','新北市'].map(c => `<optgroup label="${pn(c)}">` + DISTRICTS.filter(d => d[0] === c).map(d => `<option value="${d[1]}">${pn(d[1])}</option>`).join('') + '</optgroup>').join(''); sel10.value = dist10; };
+  const buildSel10 = () => { sel10.innerHTML = ['臺北市','新北市'].map(c => `<optgroup label="${pn(c)}">` + DISTRICTS.filter(d => d[0] === c).map(d => `<option value="${d[1]}">${pn(d[1])}</option>`).join('') + '</optgroup>').join(''); sel10.value = dist10; };
   buildSel10();
   function render10(){
-    const {c, near, counts, oldest, closest} = districtStats();
-    if(!near.length){ res10.innerHTML = T(`<p>${c.name}方圓 1.5 公里內，示範資料裡沒有廟。換一個行政區看看。</p>`, `<p>The demo data has no temples within 1.5 km of ${pn(c.name)}. Try another district.</p>`); return; }
-    const top = DMAP[counts[0][0]], km = distKm(closest, c).toFixed(1);
+    const {c, near, counts, origins, closest} = districtStats();
+    if(!near.length){ res10.innerHTML = T(`<p>${c.name}方圓 1.5 公里內沒有登記的廟。換一個行政區看看。</p>`, `<p>No registered temples within 1.5 km of ${pn(c.name)}. Try another district.</p>`); return; }
+    const topT = near.find(p => p.deity === counts[0][0]), top = DMAP[topT.deity_id], km = distKm(closest, c).toFixed(1);
+    const oList = origins.slice(0, 3).map(p => LANG === 'en' ? tname(p) : `${p.name}（${p.origin}）`).join(T('、', ', '));
+    const haloNote = origins.length && origins[0] !== closest ? T('地圖上戴著金色光環的是離中心最近的廟，和最近的一間原鄉廟。', 'The gold halos mark the temple closest to the center and the nearest temple with a recorded homeland.') : T('地圖上戴著金色光環的是離中心最近的廟。', 'The gold halo marks the temple closest to the center.');
     if(LANG === 'en'){
-      res10.innerHTML = `<p>Within 1.5 km of ${pn(c.name)}, ${pn(c.county)}, the demo data has <strong>${near.length}</strong> temples.</p>
+      res10.innerHTML = `<p>Within 1.5 km of central ${pn(c.name)}, ${pn(c.county)}, there are <strong>${near.length}</strong> registered temples.</p>
       <dl class="facts">
-        <dt>Most common god</dt><dd><span class="dot" style="background:${col(top.deity_id)}"></span> ${DF(top, 'name')} (${counts[0][1]})</dd>
-        <dt>Oldest temple</dt><dd>${oldest.name}, ${oldest.year_estimated ? 'c. ' : ''}${oldest.founded_year}</dd>
-        <dt>Closest to center</dt><dd>${closest.name} (main deity: ${shortName(DMAP[closest.deity_id])}), about ${km} km</dd>
+        <dt>Most common god</dt><dd><span class="dot" style="background:${col(top.deity_id)}"></span> ${topT.deity_en} (${counts[0][1]})</dd>
+        <dt>Homeland temples</dt><dd>${origins.length ? `${origins.length}: ${oList}${origins.length > 3 ? '…' : ''}` : 'none'}</dd>
+        <dt>Closest to center</dt><dd>${tname(closest)} (main deity: ${closest.deity_en}), about ${km} km</dd>
       </dl>
-      <p class="note">${top.origin_place ? `${DF(top, 'name')} originated in ${DF(top, 'origin_place')} and is associated with ${DF(top, 'group')}.` : DF(top, 'desc')} The two temples wearing gold halos are the oldest and the closest.</p>`;
+      <p class="note">${top.origin_place ? `${DF(top, 'name')} originated in ${DF(top, 'origin_place')} and is associated with ${DF(top, 'group')}.` : top.deity_id === 'other' ? '' : DF(top, 'desc')} ${haloNote}</p>`;
       return;
     }
-    res10.innerHTML = `<p>${c.county}${c.name}方圓 1.5 公里內，示範資料裡有 <strong>${near.length}</strong> 間廟。</p>
+    res10.innerHTML = `<p>${c.county}${c.name}中心方圓 1.5 公里內，有 <strong>${near.length}</strong> 間登記的廟。</p>
       <dl class="facts">
-        <dt>最常見的神明</dt><dd><span class="dot" style="background:${col(top.deity_id)}"></span> ${top.name}（${counts[0][1]} 間）</dd>
-        <dt>最老的廟</dt><dd>${oldest.name}，${oldest.year_estimated ? '約 ' : ''}${oldest.founded_year} 年</dd>
-        <dt>離中心最近</dt><dd>${closest.name}（主祀${shortName(DMAP[closest.deity_id])}），約 ${km} 公里</dd>
+        <dt>最常見的神明</dt><dd><span class="dot" style="background:${col(top.deity_id)}"></span> ${topT.deity}（${counts[0][1]} 間）</dd>
+        <dt>原鄉廟</dt><dd>${origins.length ? `${origins.length} 間：${oList}${origins.length > 3 ? '…' : ''}` : '沒有'}</dd>
+        <dt>離中心最近</dt><dd>${closest.name}（主祀${closest.deity}），約 ${km} 公里</dd>
       </dl>
-      <p class="note">${top.origin_place ? `${top.name}的原鄉在${top.origin_place}，與${top.group}的移民有關。` : top.desc}地圖上戴著金色光環的是最老與最近的兩間。</p>`;
+      <p class="note">${top.origin_place ? `${top.name}的原鄉在${top.origin_place}，與${top.group}有關。` : top.deity_id === 'other' ? '' : top.desc}${haloNote}</p>`;
   }
   sel10.addEventListener('change', () => { dist10 = sel10.value; render10(); buildRing(); if(current === 's10') applyState('s10'); });
   render10();
@@ -1879,7 +1848,7 @@ const S3 = HAS3D ? (function(){
   renderStat11();
   function render12(){
     $('share12').innerHTML = regData.map(r => {
-      const top = r.shares.slice().sort((a, b) => b.n - a.n).slice(0, 2);
+      const top = r.shares.filter(s => s.id !== 'other').sort((a, b) => b.n - a.n).slice(0, 2);
       return `<li><b>${pn(r.name)}</b><span>${top.map(t => `<span class="dot" style="background:${col(t.id)}"></span> ${shortName(DMAP[t.id])} ${Math.round(t.n/r.n*100)}%`).join('　')}</span></li>`;
     }).join('');
   }
@@ -1927,16 +1896,19 @@ function eUpdate(){
   let n = 0; const recent = [];
   TEMPLES.forEach(p => {
     p.eb = filt.deities.has(p.deity_id) && (!filt.county || p.county === filt.county);
-    p.ev = p.eb && p.founded_year <= eYear;
-    p.er = p.ev && p.founded_year > eYear - 10;
+    p.ev = p.eb && (p.founded_year == null || p.founded_year <= eYear);
+    p.er = p.ev && p.founded_year != null && p.founded_year > eYear - 10;
     if(p.ev) n++; if(p.er) recent.push(p);
   });
   const place = pn(filt.county || '台灣'), one = filt.deities.size === 1 ? DMAP[[...filt.deities][0]] : null;
+  const oneName = one ? (one.deity_id === 'other' ? T('其他神明的', 'other gods’ ') : shortName(one) + T('', ' ')) : '';
   eTitle.innerHTML = !filt.deities.size ? T('請至少選一位神明', 'Select at least one god')
-    : T(`<span>${eYear}</span> 年，${place}<br>已有 <span>${NUM(n)}</span> 間${one ? shortName(one) : ''}廟`,
-        `In <span>${eYear}</span>, ${place}<br>had <span>${NUM(n)}</span> ${one ? shortName(one) + ' ' : ''}temples`);
+    : !HAS_YEARS ? T(`${place}的${one ? (one.deity_id === 'other' ? '其他神明' : shortName(one)) : ''}廟<br><span>${NUM(n)}</span> 間`, `${place}<br><span>${NUM(n)}</span> ${oneName}temples`)
+    : T(`<span>${eYear}</span> 年，${place}<br>已有 <span>${NUM(n)}</span> 間${oneName}廟`,
+        `In <span>${eYear}</span>, ${place}<br>had <span>${NUM(n)}</span> ${oneName}temples`);
   const y0 = eYear - 9;
-  if(recent.length){
+  if(!HAS_YEARS) eSub.textContent = T('只含向政府登記的寺廟', 'Registered temples only');
+  else if(recent.length){
     const top = d3.greatest(d3.rollups(recent, v => v.length, p => p.deity_id), d => d[1]);
     eSub.textContent = T(`${y0} 到 ${eYear} 年間新建 ${recent.length} 間，以${shortName(DMAP[top[0]])}最多（示範資料）`, `${recent.length} new temples from ${y0} to ${eYear}, most of them ${shortName(DMAP[top[0]])} (demo data)`);
   } else eSub.textContent = T(`${y0} 到 ${eYear} 年間沒有新建的廟（示範資料）`, `No new temples from ${y0} to ${eYear} (demo data)`);
@@ -2022,7 +1994,7 @@ buildChipsE();
 function paintChipsE(){ chipsE.querySelectorAll('.chip').forEach(b => { b.setAttribute('aria-pressed', filt.deities.has(b.dataset.id)); b.querySelector('.dot').style.background = col(b.dataset.id); }); }
 chipsE.addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; const id = b.dataset.id; filt.deities.has(id) ? filt.deities.delete(id) : filt.deities.add(id); paintChipsE(); eUpdate(); });
 const countyE = $('countyE');
-const ORDER = ['基隆市','台北市','新北市','桃園市','新竹縣市','苗栗縣','台中市','彰化縣','南投縣','雲林縣','嘉義縣市','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣'];
+const ORDER = SD.counties.map(c => c[0]);
 const present = new Set(TEMPLES.map(p => p.county));
 const buildCounty = () => { countyE.innerHTML = `<option value="">${T('全部縣市', 'All counties and cities')}</option>` + ORDER.filter(c => present.has(c)).map(c => `<option value="${c}">${pn(c)}</option>`).join(''); countyE.value = filt.county; };
 buildCounty();
@@ -2038,27 +2010,26 @@ function closeInfo(){ selected = null; EX_SEL = null; info.classList.remove('on'
 function selectTempleE(p){
   selected = p; EX_SEL = p; const d = DMAP[p.deity_id];
   info.innerHTML = LANG === 'en' ? `<button class="close" type="button" aria-label="Close">×</button>
-    <h3>${p.name}</h3>
-    <p><span class="dot" style="background:${col(d.deity_id)}"></span> Main deity: ${DF(d, 'name')}${DF(d, 'aliases') ? ` (${DF(d, 'aliases')})` : ''}</p>
+    <h3>${tname(p)}</h3>
+    ${p.name_en !== p.name ? `<p class="note">${p.name}</p>` : ''}
+    <p><span class="dot" style="background:${col(d.deity_id)}"></span> Main deity: ${p.deity_en}</p>
     <dl class="facts">
-      <dt>Founded</dt><dd>${p.year_estimated ? `c. ${p.founded_year} (estimated)` : p.founded_year}</dd>
-      <dt>Location</dt><dd>${p.district ? pn(p.district) + ', ' : ''}${pn(p.county)}</dd>
+      <dt>Location</dt><dd>${tplace(p)}</dd>
       <dt>Address</dt><dd>${addr(p)}</dd>
-      <dt>God’s homeland</dt><dd>${DF(d, 'origin_place') || 'no single homeland'}</dd>
-      <dt>Community</dt><dd>${DF(d, 'group')}</dd>
+      ${p.origin ? `<dt>Homeland</dt><dd>${p.origin}</dd>` : ''}
+      ${d.group ? `<dt>Community</dt><dd>${DF(d, 'group')}</dd>` : ''}
     </dl>
-    <p class="note">Demo data, not a real temple</p>`
+    <p class="note">Source: Ministry of the Interior religious registry</p>`
   : `<button class="close" type="button" aria-label="關閉">×</button>
     <h3>${p.name}</h3>
-    <p><span class="dot" style="background:${col(d.deity_id)}"></span> 主祀${d.name}${d.aliases ? `（${d.aliases}）` : ''}</p>
+    <p><span class="dot" style="background:${col(d.deity_id)}"></span> 主祀${p.deity}</p>
     <dl class="facts">
-      <dt>建廟</dt><dd>${p.year_estimated ? `約 ${p.founded_year} 年（推估）` : `${p.founded_year} 年`}</dd>
-      <dt>位置</dt><dd>${p.county}${p.district}</dd>
+      <dt>位置</dt><dd>${tplace(p)}</dd>
       <dt>地址</dt><dd>${addr(p)}</dd>
-      <dt>神明原鄉</dt><dd>${d.origin_place || '無單一原鄉'}</dd>
-      <dt>相關族群</dt><dd>${d.group}</dd>
+      ${p.origin ? `<dt>原鄉</dt><dd>${p.origin}</dd>` : ''}
+      ${d.group ? `<dt>相關族群</dt><dd>${d.group}</dd>` : ''}
     </dl>
-    <p class="note">示範資料，非真實廟宇</p>`;
+    <p class="note">資料來源：內政部全國宗教資訊系統</p>`;
   info.classList.add('on');
   info.querySelector('.close').addEventListener('click', closeInfo);
   EXV.refresh();
@@ -2077,9 +2048,10 @@ const qEl = $('q'), resultsEl = $('results');
 let hits = [];
 qEl.addEventListener('input', () => {
   const q = qEl.value.trim();
-  hits = q ? TEMPLES.filter(p => p.name.includes(q) || DMAP[p.deity_id].name.includes(q)).slice(0, 8) : [];
+  const ql = q.toLowerCase();
+  hits = q ? TEMPLES.filter(p => p.name.includes(q) || p.deity.includes(q) || p.name_en.toLowerCase().includes(ql)).slice(0, 8) : [];
   resultsEl.innerHTML = q && !hits.length ? `<li class="note">${T('找不到符合的廟名，試試其他字。', 'No matching temples. Try other characters.')}</li>`
-    : hits.map((p, i) => `<li><button type="button" data-i="${i}">${p.name}<br><small>${T(`${p.county}${p.district}，主祀${shortName(DMAP[p.deity_id])}`, `${p.district ? pn(p.district) + ', ' : ''}${pn(p.county)}; main deity: ${shortName(DMAP[p.deity_id])}`)}</small></button></li>`).join('');
+    : hits.map((p, i) => `<li><button type="button" data-i="${i}">${tname(p)}<br><small>${T(`${tplace(p)}，主祀${p.deity}`, `${tplace(p)}; main deity: ${p.deity_en}`)}</small></button></li>`).join('');
 });
 resultsEl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; filtersEl.classList.remove('open'); flyToTemple(hits[+b.dataset.i]); });
 $('zin').addEventListener('click', () => EXV.zoom(.6));
