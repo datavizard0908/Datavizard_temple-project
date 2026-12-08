@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神明住在哪裡｜3D 地理預覽</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root{
+    --bg:#1B100B; --surface:#271710; --ink:#F2E2C6; --muted:#BFA283;
+    --red:#DE5A47; --gold:#DDB257; --jade:#7DBBA0; --cream:#CDB79A; --line:rgba(221,178,87,.25);
+    --kai:"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  #map{position:fixed;inset:0}
+  .panel{position:fixed;left:14px;top:14px;z-index:5;width:300px;max-height:calc(100% - 28px);overflow:auto;
+    background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-top:3px solid var(--red);
+    padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;line-height:1.55}
+  .panel h1{font-family:var(--kai);font-size:22px;margin:0;color:var(--gold);letter-spacing:.06em}
+  .panel .sub{margin:2px 0 10px;color:var(--muted);font-size:12.5px}
+  .panel h2{font-size:13px;font-weight:700;margin:14px 0 6px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink)}
+  .row{display:flex;align-items:center;gap:8px;margin:4px 0}
+  label.tog{display:flex;align-items:center;gap:8px;cursor:pointer;margin:3px 0}
+  input[type=checkbox],input[type=range]{accent-color:var(--red)}
+  input[type=range]{flex:1}
+  select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font:inherit}
+  .btns{display:flex;flex-wrap:wrap;gap:6px}
+  button{font:inherit;color:inherit}
+  .btn{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:4px;padding:3px 10px;cursor:pointer;font-size:13px}
+  .btn:hover{background:rgba(221,178,87,.15)}
+  .legend div{display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 0}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .dot.hollow{background:transparent!important;border:1.5px solid var(--cream)}
+  .tlist{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;border:1px solid var(--line)}
+  .tlist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 8px;cursor:pointer;font-size:13.5px}
+  .tlist button:hover,.tlist button[aria-current=true]{background:rgba(222,90,71,.22)}
+  .tlist small{color:var(--muted);margin-left:6px}
+  .note{color:var(--muted);font-size:12px;margin:6px 0 0}
+  .status{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;background:rgba(39,23,16,.92);border:1px solid var(--gold);
+    color:var(--ink);padding:6px 14px;border-radius:4px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .3s}
+  .status.on{opacity:1}
+  .toggle-panel{display:none}
+  .maplibregl-popup-content{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:2px;font-family:var(--sans);padding:10px 14px}
+  .maplibregl-popup-tip{border-top-color:var(--surface)!important;border-bottom-color:var(--surface)!important}
+  .maplibregl-popup-close-button{color:var(--muted);font-size:18px}
+  .pop h3{font-family:var(--kai);margin:0 0 4px;font-size:18px;color:var(--gold)}
+  .pop p{margin:2px 0;font-size:13px}
+  .pop .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:0 6px;font-size:12px;margin-top:4px}
+  .maplibregl-ctrl-attrib{background:rgba(27,16,11,.75)!important;color:var(--muted)}
+  .maplibregl-ctrl-attrib a{color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--gold);border-radius:4px;overflow:hidden}
+  .seg button{flex:1;background:none;border:0;padding:4px 6px;cursor:pointer;font-size:13px;color:var(--gold)}
+  .seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);font-weight:700}
+  .pop .en{color:var(--muted);font-size:12.5px;margin:-2px 0 4px;font-style:italic}
+  .pop .go3d{margin-top:8px}
+  /* 3D 名廟介紹卡 */
+  .card{position:fixed;right:14px;top:70px;z-index:5;width:320px;max-height:calc(100% - 90px);overflow:auto;display:none;
+    background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid var(--line);border-top:3px solid var(--gold);
+    padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px;line-height:1.6}
+  .card.on{display:block}
+  .card .x{position:absolute;right:8px;top:6px;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+  .card h3{font-family:var(--kai);font-size:24px;margin:0;color:var(--gold);letter-spacing:.05em}
+  .card .en{color:var(--muted);font-style:italic;margin:0 0 8px;font-size:13px}
+  .card dl{display:grid;grid-template-columns:5.2em 1fr;gap:4px 10px;margin:8px 0}
+  .card dt{color:var(--muted)}
+  .card dd{margin:0}
+  .card .todo{color:var(--muted);font-style:italic}
+  .card h4{margin:12px 0 4px;font-size:13px;color:var(--red);letter-spacing:.08em}
+  .card .meta{color:var(--muted);font-size:12px;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  @media (max-width:720px){
+    .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:55%;border-left:0;border-right:0;transform:translateY(calc(100% - 46px));transition:transform .3s}
+    .panel.open{transform:none}
+    .toggle-panel{display:block;position:absolute;right:10px;top:8px}
+    .status{bottom:60px}
+    .card{left:8px;right:8px;top:8px;width:auto;max-height:45%}
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<aside class="panel" id="panel">
+  <button class="btn toggle-panel" id="togglePanel">展開／收合</button>
+  <h1>神明住在哪裡</h1>
+  <p class="sub">3D 地理整合預覽：真實地形、城市建物、全台廟宇、歷史地圖與臺北 3D 名廟</p>
+
+  <h2>前往</h2>
+  <div class="btns">
+    <button class="btn" data-fly="taiwan">全台灣</button>
+    <button class="btn" data-fly="basin">臺北盆地</button>
+    <button class="btn" data-fly="wanhua">艋舺一帶</button>
+  </div>
+
+  <h2>圖層</h2>
+  <label class="tog"><input type="checkbox" id="tTerrain" checked> 立體地形</label>
+  <label class="tog"><input type="checkbox" id="tBuild" checked> 城市建物（放大才會出現）</label>
+  <label class="tog"><input type="checkbox" id="tTemples" checked> 全台廟宇點位</label>
+  <label class="tog"><input type="checkbox" id="t3d" checked> 臺北 3D 名廟模型</label>
+
+  <h2>歷史地圖（臺北）</h2>
+  <select id="hist">
+    <option value="">不顯示</option>
+    <option value="Taipei_1895">1895 臺北</option>
+    <option value="Taipei_1928">1928 臺北市職業別明細圖</option>
+    <option value="Taipei_1935">1935 臺北市街圖</option>
+    <option value="Taipei_aerialphoto_1944">1944 美軍航照</option>
+  </select>
+  <div class="row"><span class="note" style="margin:0">透明度</span><input type="range" id="histOp" min="0" max="1" step="0.05" value="0.8"></div>
+
+  <h2>廟宇顏色</h2>
+  <div class="seg" id="colorMode">
+    <button data-mode="origin" aria-pressed="true">神明的原鄉</button>
+    <button data-mode="group" aria-pressed="false">神明大類</button>
+  </div>
+  <div class="legend" id="legend" style="margin-top:8px"></div>
+
+  <h2>臺北 3D 名廟（<span id="nModels">0</span> 間）</h2>
+  <ul class="tlist" id="tlist"></ul>
+  <p class="note">點名稱會飛過去並打開介紹卡。模型放大到街區才會載入；地圖上的金色 ◆ 也可以點。</p>
+  <p class="note">地圖只載入台灣、澎湖、金門、馬祖範圍。地形：內政部 20 公尺網格數值地形模型（2025，只涵蓋臺灣本島）。建物與底圖：OpenFreeMap © OpenMapTiles © OpenStreetMap 貢獻者。廟宇：內政部全國宗教資訊系統；部分座標補點來自國土測繪中心門牌定位、OpenStreetMap、Google 地圖。英文名：Wikidata。3D 模型：臺北市宗教建築3D模型庫。歷史地圖：中研院人社中心 GIS 專題中心。</p>
+</aside>
+<div class="status" id="status"></div>
+<aside class="card" id="card" aria-live="polite"></aside>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const $ = (id) => document.getElementById(id);
+// 地形誇張倍率：全島視角 1.6 倍比較有立體感；zoom 14 以上（看得到 3D 模型）用 1 倍，和模型的真實比例一致
+const terrainExag = () => (map.getZoom() >= 14 ? 1 : 1.6);
+const status = (t, ms = 2200) => { const s = $("status"); s.textContent = t; s.classList.add("on"); clearTimeout(status._t); if (ms) status._t = setTimeout(() => s.classList.remove("on"), ms); };
+$("togglePanel").onclick = () => $("panel").classList.toggle("open");
+
+// 只載入台灣（含澎湖、金門、馬祖）範圍：地圖不會拖出去，圖磚也只在這個範圍內下載
+const TW_BOUNDS = [[117.8, 21.6], [122.4, 26.6]];            // [西南, 東北]
+const TW_BBOX = [117.8, 21.6, 122.4, 26.6];                   // 圖磚來源的 bounds
+const DTM_BBOX = [119.95, 21.85, 122.05, 25.35];             // 內政部 DTM 圖磚範圍（臺灣本島）
+const TERRAIN_TILES = location.origin + location.pathname.replace(/[^/]*$/, "") + "terrain/{z}/{x}/{y}.png";
+const TAIPEI_BBOX =[121.40, 24.95, 121.67, 25.21];           // 歷史地圖涵蓋範圍
+const VIEWS = {
+  taiwan: { center: [121.15, 23.55], zoom: 7.0, pitch: 40, bearing: -12 },
+  basin:  { center: [121.52, 25.06], zoom: 11.2, pitch: 60, bearing: -20 },
+  wanhua: { center: [121.4999, 25.0369], zoom: 16.6, pitch: 62, bearing: -30 },
+};
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/dark",
+  ...VIEWS.taiwan,
+  maxPitch: 80,
+  maxBounds: TW_BOUNDS,
+  minZoom: 5.5,
+  renderWorldCopies: false,
+  hash: false,
+  attributionControl: { compact: true },
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+// 底圖樣式引用了不存在的小圖示：補一張透明圖，避免主控台不斷警告
+map.on("styleimagemissing", (e) => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
+
+/* ---------- 調成廟宇朱紅金的夜色 ---------- */
+function warmStyle() {
+  for (const l of map.getStyle().layers) {
+    const id = l.id.toLowerCase();
+    try {
+      if (l.type === "background") map.setPaintProperty(l.id, "background-color", "#24150E");
+      else if (l.type === "fill" && id.includes("water")) map.setPaintProperty(l.id, "fill-color", "#132028");
+      else if (l.type === "fill" && (id.includes("park") || id.includes("landcover") || id.includes("wood") || id.includes("grass"))) map.setPaintProperty(l.id, "fill-color", "#2B1B11");
+      else if (l.type === "fill" && id.includes("building")) map.setLayoutProperty(l.id, "visibility", "none");
+      else if (l.type === "line" && (id.includes("road") || id.includes("highway") || id.includes("street") || id.includes("tunnel") || id.includes("bridge"))) map.setPaintProperty(l.id, "line-color", "#5A3A26");
+      else if (l.type === "line" && id.includes("water")) map.setPaintProperty(l.id, "line-color", "#1E3440");
+      else if (l.type === "line" && id.includes("boundary")) map.setPaintProperty(l.id, "line-color", "#7A5638");
+      else if (l.type === "symbol") { map.setPaintProperty(l.id, "text-color", "#D8BE96"); map.setPaintProperty(l.id, "text-halo-color", "#1B100B"); }
+    } catch (e) { /* 有些圖層沒有該屬性，略過 */ }
+  }
+}
+
+function firstSymbolId() { const s = map.getStyle().layers.find((l) => l.type === "symbol"); return s && s.id; }
+
+map.on("load", async () => {
+  warmStyle();
+  const before = firstSymbolId();
+
+  /* ---------- 地形 ---------- */
+  // 地形：內政部 20 m DTM 轉成的圖磚（scripts/10_dtm_to_tiles.py 產生，放在 site/terrain/）。只涵蓋臺灣本島
+  map.addSource("dem", {
+    type: "raster-dem", encoding: "terrarium", tileSize: 256, minzoom: 5, maxzoom: 12, bounds: DTM_BBOX,
+    tiles: [TERRAIN_TILES],
+    attribution: "地形：內政部 20 公尺網格 DTM（2025）",
+  });
+  map.addSource("dem-hs", {
+    type: "raster-dem", encoding: "terrarium", tileSize: 256, minzoom: 5, maxzoom: 12, bounds: DTM_BBOX,
+    tiles: [TERRAIN_TILES],
+  });
+  map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-hs",
+    paint: { "hillshade-shadow-color": "#0E0604", "hillshade-highlight-color": "#8A6440", "hillshade-accent-color": "#3A2216", "hillshade-exaggeration": 0.55 } }, before);
+  map.setTerrain({ source: "dem", exaggeration: terrainExag() });
+  // 放大到街區時改用真實比例地形，3D 模型才不會被誇張的山坡吃掉
+  map.on("zoomend", () => {
+    if (!map.getTerrain()) return;
+    const ex = terrainExag();
+    if (map.getTerrain().exaggeration !== ex) map.setTerrain({ source: "dem", exaggeration: ex });
+  });
+  try { map.setSky({ "sky-color": "#3A140C", "horizon-color": "#C9803F", "fog-color": "#24150E", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.35 }); } catch (e) {}
+
+  /* ---------- 歷史地圖 ---------- */
+  function setHist(layer) {
+    if (map.getLayer("hist")) map.removeLayer("hist");
+    if (map.getSource("hist")) map.removeSource("hist");
+    if (!layer) return;
+    map.addSource("hist", { type: "raster", tileSize: 256, maxzoom: 19, bounds: TAIPEI_BBOX,
+      tiles: [`https://gis.sinica.edu.tw/taipei/file-exists.php?img=${layer}-png-{z}-{x}-{y}`],
+      attribution: "歷史地圖：中央研究院人社中心 GIS 專題中心（CC BY-NC）" });
+    map.addLayer({ id: "hist", type: "raster", source: "hist", paint: { "raster-opacity": +$("histOp").value } }, map.getLayer("buildings3d") ? "buildings3d" : before);
+    const b = map.getBounds();
+    if (b.getWest() > 121.7 || b.getEast() < 121.35 || b.getSouth() > 25.2 || b.getNorth() < 24.95) map.flyTo({ ...VIEWS.basin, zoom: 13, pitch: 45, duration: 2000 });
+    status("歷史地圖只涵蓋臺北市區");
+  }
+  $("hist").onchange = (e) => setHist(e.target.value);
+  $("histOp").oninput = (e) => map.getLayer("hist") && map.setPaintProperty("hist", "raster-opacity", +e.target.value);
+
+  /* ---------- 城市立體建物 ---------- */
+  map.addLayer({
+    id: "buildings3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14,
+    paint: {
+      "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#4A2E1E", 20, "#6A4430", 60, "#8C5E3E", 150, "#B07F4A"],
+      "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 14.6, ["coalesce", ["get", "render_height"], 6]],
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-opacity": 0.82,
+    },
+  }, before);
+
+  /* ---------- 全台廟宇點位 ---------- */
+  status("載入廟宇資料…", 0);
+  // 優先讀 07_enrich.py 產生的精簡版（有大類、英文名、補過的座標）；沒有的話退回舊版
+  const geo = await fetch("data/temples_site.geojson").then((r) => (r.ok ? r.json() : Promise.reject()))
+    .catch(() => fetch("data/temples.geojson").then((r) => r.json()));
+  for (const f of geo.features) TEMPLES.set(String(f.properties["編號"]), f);
+  const notApprox = ["!=", ["get", "coord_flag"], "概略位置"];
+  map.addSource("temples", { type: "geojson", data: geo });
+  map.addLayer({ id: "temples-other", type: "circle", source: "temples", filter: ["all", ["!", MARKED], notApprox],
+    paint: { "circle-color": "#CDB79A", "circle-opacity": 0.55, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 1.2, 10, 2.4, 14, 4, 17, 7], "circle-pitch-alignment": "map" } }, before);
+  map.addLayer({ id: "temples-approx", type: "circle", source: "temples", filter: ["==", ["get", "coord_flag"], "概略位置"],
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#CDB79A", "circle-stroke-width": 1.2, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 1.5, 12, 3.5, 17, 7], "circle-pitch-alignment": "map" } }, before);
+  map.addLayer({ id: "temples-marked", type: "circle", source: "temples", filter: ["all", MARKED, notApprox],
+    paint: { "circle-color": ORIGIN_COLOR, "circle-stroke-color": "#1B100B", "circle-stroke-width": 0.8,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.4, 10, 4, 14, 6, 17, 10], "circle-pitch-alignment": "map" } }, before);
+  status(`已載入 ${geo.features.length.toLocaleString()} 間廟`);
+  applyColorMode("origin");
+  document.querySelectorAll("#colorMode button").forEach((b) => (b.onclick = () => applyColorMode(b.dataset.mode)));
+
+  const templeLayers = ["temples-other", "temples-approx", "temples-marked"];
+  for (const id of templeLayers) {
+    map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+    map.on("click", id, async (e) => {
+      if (map.getLayer("model-hit") && map.queryRenderedFeatures(e.point, { layers: ["model-hit"] }).length) return; // 點到 3D 名廟就開介紹卡
+      const p = { ...e.features[0].properties, ...(await getDetail(e.features[0].properties["編號"])) };
+      const has3d = p.has_3d === true || p.has_3d === "true";
+      const tag = p["原鄉"] ? `<span class="tag">原鄉：${p["原鄉"]}</span> ` : "";
+      const grp = p["大類"] ? `<span class="tag">${p["大類"]}</span>` : "";
+      const en = p["寺廟名稱_英文"] ? `<p class="en">${p["寺廟名稱_英文"]}</p>` : "";
+      const deityEn = p["主神_英文"] ? `（${p["主神_英文"]}）` : "";
+      const approx = p.coord_flag === "概略位置" ? `<p style="color:var(--muted)">位置為概略位置，待人工補點</p>` : "";
+      const go = has3d ? `<p class="go3d"><button class="btn" data-go3d="${p["編號"]}">看 3D 模型</button></p>` : "";
+      const pop = new maplibregl.Popup({ offset: 8, maxWidth: "300px" }).setLngLat(e.lngLat)
+        .setHTML(`<div class="pop"><h3>${esc(cleanName(p["寺廟名稱"]))}</h3>${en}<p>主神：${p["主神"] || "—"}${deityEn}</p><p>${p["地址"]}</p>${tag}${grp}${approx}${go}</div>`).addTo(map);
+      const btn = pop.getElement().querySelector("[data-go3d]");
+      if (btn) btn.onclick = () => { pop.remove(); openTemple3D(String(p["編號"])); };
+    });
+  }
+
+  /* ---------- 臺北 3D 名廟 ---------- */
+  const models = (await fetch("data/models.json").then((r) => r.json())).filter((m) => m.is_temple && m.lon && m.lat);
+  STORIES = await fetch("data/temple_stories.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  await setupModels(models);
+
+  /* ---------- 開關 ---------- */
+  $("tTerrain").onchange = (e) => {
+    if (e.target.checked) { map.setTerrain({ source: "dem", exaggeration: terrainExag() }); map.setLayoutProperty("hillshade", "visibility", "visible"); }
+    else { map.setTerrain(null); map.setLayoutProperty("hillshade", "visibility", "none"); }
+    placeModels();
+  };
+  $("tBuild").onchange = (e) => map.setLayoutProperty("buildings3d", "visibility", e.target.checked ? "visible" : "none");
+  $("tTemples").onchange = (e) => {
+    templeLayers.forEach((id) => map.setLayoutProperty(id, "visibility", e.target.checked ? "visible" : "none"));
+    if (applyColorMode.mode === "group") map.setLayoutProperty("temples-other", "visibility", "none");
+  };
+  // 手機效能：預設關掉城市建物（地形＋3D 名廟保留）
+  if (window.innerWidth <= 720) { $("tBuild").checked = false; map.setLayoutProperty("buildings3d", "visibility", "none"); }
+});
+
+document.querySelectorAll("[data-fly]").forEach((b) => (b.onclick = () => map.flyTo({ ...VIEWS[b.dataset.fly], duration: 3000, essential: true })));
+
+/* ---------- 廟宇顏色：原鄉／神明大類 ---------- */
+const TEMPLES = new Map();      // 編號 → GeoJSON feature
+let STORIES = {};               // 編號 → {founded, story_zh, story_en, prayers_zh, prayers_en}（資料組填寫）
+const ORIGIN = ["slice", ["coalesce", ["get", "原鄉"], ""], 0, 3];
+const MARKED = ["!=", ["coalesce", ["get", "原鄉"], ""], ""];
+const ORIGIN_COLOR = ["case",
+  ["==", ORIGIN, "泉州府"], "#DE5A47",
+  ["==", ORIGIN, "漳州府"], "#DDB257",
+  ["any", ["==", ORIGIN, "潮州府"], ["==", ORIGIN, "汀州府"]], "#7DBBA0",
+  "#CDB79A"];
+const ORIGIN_LEGEND = [
+  ["#DE5A47", "泉州府（同安、安溪、南安、惠安）"], ["#DDB257", "漳州府"],
+  ["#7DBBA0", "粵東・閩西（潮州、汀州）"], ["#CDB79A", "其他廟宇"]];
+// 神明大類（依功能分）；順序＝圖例順序
+const GROUPS = [
+  ["佛教神佛", "#E8C46B"], ["天界尊神", "#F2E3B3"], ["王爺與瘟神", "#DE5A47"], ["土地與境主", "#A8875A"],
+  ["鄉土守護神", "#7DBBA0"], ["媽祖", "#E7869E"], ["恩主與文教", "#D98C3A"], ["武神與護法", "#B9472F"],
+  ["城隍與冥界", "#6E93C2"], ["陰神與義民", "#8E7BBE"], ["行業與民生", "#A3B86C"], ["婦幼與姻緣", "#E8A9CF"],
+  ["歷史人物", "#C9A27E"], ["其他", "#8C8276"]];
+const GROUP_COLOR = ["match", ["coalesce", ["get", "大類"], "其他"], ...GROUPS.flat(), "#8C8276"];
+
+function applyColorMode(mode) {
+  document.querySelectorAll("#colorMode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  const notApprox = ["!=", ["get", "coord_flag"], "概略位置"];
+  const legend = mode === "origin" ? ORIGIN_LEGEND : GROUPS.map(([n, c]) => [c, n]);
+  $("legend").innerHTML = legend.map(([c, t]) => `<div><span class="dot" style="background:${c}"></span>${t}</div>`).join("")
+    + `<div><span class="dot hollow"></span>概略位置（待補點）</div>`;
+  if (!map.getLayer("temples-marked")) return;
+  if (mode === "origin") {
+    map.setFilter("temples-marked", ["all", MARKED, notApprox]);
+    map.setPaintProperty("temples-marked", "circle-color", ORIGIN_COLOR);
+    map.setLayoutProperty("temples-other", "visibility", $("tTemples").checked ? "visible" : "none");
+  } else {
+    map.setFilter("temples-marked", notApprox);   // 全部廟都依大類上色
+    map.setPaintProperty("temples-marked", "circle-color", GROUP_COLOR);
+    map.setLayoutProperty("temples-other", "visibility", "none");
+  }
+  applyColorMode.mode = mode;
+}
+
+/* ---------- 3D 名廟介紹卡 ---------- */
+// 顯示用名稱：去掉「財團法人台北市」這類登記前綴
+const cleanName = (n) => String(n || "").replace(/^財團法人/, "").replace(/^(臺灣省|台灣省)/, "").replace(/^(臺北市|台北市)(?=.{2,})/, "");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const todo = (v, t = "資料整理中") => (v && String(v).trim() ? esc(v) : `<span class="todo">${t}</span>`);
+async function showCard(parts) {
+  const m = parts[0], id = String(m.temple_id);
+  const p = { ...((TEMPLES.get(id) || {}).properties || {}), ...(await getDetail(id)) };
+  const s = STORIES[id] || {};
+  const tri = parts.reduce((a, x) => a + (x.triangles || 0), 0);
+  $("card").innerHTML = `
+    <button class="x" aria-label="關閉" id="cardX">×</button>
+    <h3>${esc(cleanName(p["寺廟名稱"]) || m.name)}</h3>
+    <p class="en">${esc(p["寺廟名稱_英文"] || "")}</p>
+    <dl>
+      <dt>所在地</dt><dd>${esc(p["鄉鎮市區"] ? `${p["縣市"] || "臺北市"}${p["鄉鎮市區"]}` : m.district)}</dd>
+      <dt>主神</dt><dd>${esc(p["主神"] || "—")}${p["主神_英文"] ? `<br><span class="todo" style="font-style:normal">${esc(p["主神_英文"])}</span>` : ""}</dd>
+      <dt>神明大類</dt><dd>${esc(p["大類"] || "—")}</dd>
+      ${p["原鄉"] ? `<dt>原鄉</dt><dd>${esc(p["原鄉"])}</dd>` : ""}
+      <dt>創建年份</dt><dd>${todo(s.founded)}</dd>
+    </dl>
+    <h4>遷徙故事</h4><p>${todo(s.story_zh)}</p>
+    <h4>信眾祈求</h4><p>${todo(s.prayers_zh)}</p>
+    <p class="meta">3D 模型 ${parts.length} 棟・約 ${tri.toLocaleString()} 面<br>來源：臺北市政府民政局「臺北市宗教建築3D模型庫」（政府資料開放授權條款第 1 版）</p>`;
+  $("card").classList.add("on");
+  $("cardX").onclick = () => $("card").classList.remove("on");
+}
+let openTemple3D = () => {};
+
+// 詳細資料（英文名、地址、主神…）第一次點擊時才下載
+let DETAIL = null;
+async function getDetail(id) {
+  if (!DETAIL) DETAIL = fetch("data/temples_detail.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const d = await DETAIL;
+  if (!d || !d.rows[String(id)]) return {};
+  return Object.fromEntries(d.fields.map((f, i) => [f, d.rows[String(id)][i]]));
+}
+
+/* =========================================================
+   three.js 自訂圖層：把 GLB 模型放在真實經緯度上
+   ========================================================= */
+let scene, camera, renderer, sceneOrigin, sceneMerc, meterScale;
+const items = []; // {m, group, loaded, loading}
+
+async function setupModels(models) {
+  // 依寺廟編號分組做清單
+  const byTemple = new Map();
+  for (const m of models) { const k = m.temple_id || m.model_id; if (!byTemple.has(k)) byTemple.set(k, []); byTemple.get(k).push(m); }
+  $("nModels").textContent = byTemple.size;
+  const ul = $("tlist");
+  for (const parts of byTemple.values()) {
+    const m = parts[0];
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.innerHTML = `${m.name}<small>${m.district}${parts.length > 1 ? `・${parts.length} 棟` : ""}</small>`;
+    b.dataset.temple = String(m.temple_id);
+    b.onclick = () => openTemple3D(String(m.temple_id));
+    li.appendChild(b); ul.appendChild(li);
+  }
+
+  openTemple3D = (tid) => {
+    const parts = byTemple.get(Number(tid)) || byTemple.get(tid);
+    if (!parts) return;
+    const m = parts[0];
+    ul.querySelectorAll("button").forEach((x) => (x.dataset.temple === String(tid) ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
+    const span = Math.max(...parts.map((p) => Math.max(p.size_m.width, p.size_m.depth)));
+    map.flyTo({ center: [m.lon, m.lat], zoom: span > 50 ? 17.6 : 18.4, pitch: 64, bearing: map.getBearing() - 40, duration: 3200, essential: true });
+    if (window.innerWidth <= 720) $("panel").classList.remove("open");
+    showCard(parts);
+  };
+
+  // 3D 名廟位置的金色標記：遠看是 ◆ 名稱，近看是可點的金色圓環
+  map.addSource("model-pins", { type: "geojson", data: { type: "FeatureCollection", features: [...byTemple.values()].map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p[0].lon, p[0].lat] }, properties: { name: p[0].name, tid: String(p[0].temple_id) } })) } });
+  map.addLayer({ id: "model-pins", type: "symbol", source: "model-pins", maxzoom: 15.5,
+    layout: { "text-field": ["concat", "◆ ", ["get", "name"]], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10, 15, 13], "text-font": ["Noto Sans Regular"], "text-anchor": "bottom", "text-offset": [0, -0.4], "text-allow-overlap": false },
+    paint: { "text-color": "#F6CF6A", "text-halo-color": "#3A0D08", "text-halo-width": 1.6 } });
+  map.addLayer({ id: "model-hit", type: "circle", source: "model-pins", minzoom: 9,
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 15, 9, 18, 16], "circle-color": "rgba(246,207,106,0.15)",
+      "circle-stroke-color": "#F6CF6A", "circle-stroke-width": 1.5, "circle-pitch-alignment": "map" } });
+  for (const id of ["model-pins", "model-hit"]) {
+    map.on("click", id, (e) => { e.preventDefault(); openTemple3D(e.features[0].properties.tid); });
+    map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+  }
+
+  // 場景原點：所有模型的中心
+  const lon0 = models.reduce((s, m) => s + m.lon, 0) / models.length, lat0 = models.reduce((s, m) => s + m.lat, 0) / models.length;
+  sceneOrigin = new maplibregl.LngLat(lon0, lat0);
+  sceneMerc = maplibregl.MercatorCoordinate.fromLngLat(sceneOrigin, 0);
+  meterScale = sceneMerc.meterInMercatorCoordinateUnits();
+  for (const m of models) items.push({ m, group: null, loaded: false, loading: false });
+
+  const loader = new GLTFLoader();
+  const layer = {
+    id: "temple-models", type: "custom", renderingMode: "3d",
+    onAdd(mp, gl) {
+      camera = new THREE.Camera();
+      scene = new THREE.Scene();
+      scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2416, 2.4));
+      const sun = new THREE.DirectionalLight(0xffe2b8, 2.2); sun.position.set(-60, 120, 80); scene.add(sun);
+      renderer = new THREE.WebGLRenderer({ canvas: mp.getCanvas(), context: gl, antialias: true });
+      renderer.autoClear = false;
+    },
+    render(gl, args) {
+      const matrix = args.defaultProjectionData ? args.defaultProjectionData.mainMatrix : args;
+      const elev = map.getTerrain() ? (map.queryTerrainElevation(sceneOrigin) || 0) : 0;
+      const t = maplibregl.MercatorCoordinate.fromLngLat(sceneOrigin, elev);
+      // 場景座標：x 東、y 北、z 上（公尺）
+      const sceneT = new THREE.Matrix4().makeTranslation(t.x, t.y, t.z).scale(new THREE.Vector3(meterScale, -meterScale, meterScale));
+      camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(sceneT);
+      renderer.resetState();
+      renderer.render(scene, camera);
+    },
+  };
+  map.addLayer(layer);
+
+  function loadVisible() {
+    if (!$("t3d").checked || map.getZoom() < 15) return;
+    const b = map.getBounds().toArray(); const pad = 0.004;
+    for (const it of items) {
+      if (it.loaded || it.loading) continue;
+      const { lon, lat } = it.m;
+      if (lon < b[0][0] - pad || lon > b[1][0] + pad || lat < b[0][1] - pad || lat > b[1][1] + pad) continue;
+      it.loading = true; status(`載入 3D 模型：${it.m.name}${it.m.part ? "・" + it.m.part : ""}…`, 0);
+      loader.load(it.m.file, (gltf) => {
+        // glTF 是 Y 朝上，轉成 Z 朝上；再依 KML heading（自北順時針）旋轉
+        const g = new THREE.Group();
+        const inner = gltf.scene; inner.rotation.x = Math.PI / 2;
+        const turn = new THREE.Group(); turn.add(inner); turn.rotation.z = -THREE.MathUtils.degToRad(it.m.heading || 0);
+        g.add(turn); g.updateMatrixWorld(true);
+        it.box = new THREE.Box3().setFromObject(g);   // 模型範圍（公尺，x 東、y 北、z 上，相對模型原點）
+        it.group = g; it.loaded = true; it.loading = false;
+        scene.add(g); placeModels(); map.triggerRepaint();
+        status(`已載入：${it.m.name}`);
+      }, undefined, () => { it.loading = false; status(`模型載入失敗：${it.m.name}`); });
+    }
+  }
+  map.on("moveend", loadVisible);
+  map.on("terrain", () => setTimeout(placeModels, 300));
+  map.on("idle", placeModels);
+  $("t3d").onchange = (e) => { for (const it of items) if (it.group) it.group.visible = e.target.checked; map.triggerRepaint(); loadVisible(); };
+}
+
+// 模型底面要放在多高：取模型範圍四角與中心的地形高度，讓模型最低點貼齊其中最低的地面。
+// 山坡上的廟（指南宮、樟山寺等）模型本身含 10–15 m 的坡地，只用原點高度會讓低處沉到地面下。
+function modelBase(it) {
+  const { lon, lat } = it.m;
+  if (!it.box) return map.queryTerrainElevation([lon, lat]) || 0;
+  const kx = 1 / (111320 * Math.cos(lat * Math.PI / 180)), ky = 1 / 110540;
+  const b = it.box, xs = [b.min.x, b.max.x, (b.min.x + b.max.x) / 2], ys = [b.min.y, b.max.y, (b.min.y + b.max.y) / 2];
+  let eMin = Infinity;
+  for (const x of xs) for (const y of ys) {
+    const e = map.queryTerrainElevation([lon + x * kx, lat + y * ky]);
+    if (e != null) eMin = Math.min(eMin, e);
+  }
+  if (!isFinite(eMin)) eMin = map.queryTerrainElevation([lon, lat]) || 0;
+  return eMin - Math.min(b.min.z, 0);
+}
+
+// 每個模型相對場景原點的位置（公尺），高度貼地形
+function placeModels() {
+  if (!sceneOrigin) return;
+  const terr = !!map.getTerrain();
+  const e0 = terr ? (map.queryTerrainElevation(sceneOrigin) || 0) : 0;
+  for (const it of items) {
+    if (!it.group) continue;
+    const c = maplibregl.MercatorCoordinate.fromLngLat([it.m.lon, it.m.lat], 0);
+    const base = terr ? modelBase(it) : Math.max(0, -Math.min(it.box ? it.box.min.z : 0, 0));
+    it.group.position.set((c.x - sceneMerc.x) / meterScale, -(c.y - sceneMerc.y) / meterScale, base - e0);
+  }
+  map.triggerRepaint();
+}
+</script>
+</body>
+</html>
