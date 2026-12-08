@@ -48,8 +48,10 @@ data/
 scripts/        資料處理腳本，依編號順序執行
 reports/        資料體檢報告，先看 reports/SUMMARY.md
 docs/           說明文件（見下方「文件」）
-site/           網站：目前只有 3d.html（3D 地理預覽）
-  data/           網站讀的資料（07、09 產生）
+site/           網站
+  index.html      故事網站「神明住在哪裡？」（3D 捲動故事，由 11/17 的設計原型接上真實資料）
+  3d.html         3D 地理預覽（臺北名廟模型＋地形）
+  data/           網站讀的資料（07、09、11 產生）
   models/         臺北 3D 名廟模型 GLB（09 產生）
   terrain/        內政部 20 m DTM 地形圖磚（10 產生）
 run_update.bat    一鍵更新資料與 3D 模型（Windows，雙擊）
@@ -67,6 +69,7 @@ start_preview.bat 一鍵開預覽伺服器（Windows，雙擊）
 
 ### 文件
 
+- `docs/故事網站說明.md`：故事網站 `site/index.html` 的章節、哪些是真實資料、哪些還是示範
 - `docs/3d_resource_guide.html`：3D 資源包（給組員看的總覽頁）
 - `docs/地理資訊對齊說明.md`：廟宇點位與 3D 模型怎麼對到地圖上（白話版）
 - `docs/原鄉延伸層級查證.md`：原鄉「延伸」層級六尊神明的查證紀錄與來源
@@ -91,7 +94,9 @@ python -m venv .venv
 9. `scripts/09_kmz_to_glb.py`：下載臺北市宗教建築 3D 模型（#121136）並轉成 GLB → `site/models/`、`site/data/models.json`（約 5–10 分鐘）
 10. `scripts/10_dtm_to_tiles.py`：內政部 20 m DTM（#176927）轉成地形圖磚 → `site/terrain/`。要先手動下載 757 MB 的全台 DTM，做法寫在腳本開頭。地形不常變，平常不用重跑
 
-一般只需要重跑 07 和 09：Windows 雙擊 `run_update.bat` 即可。
+11. `scripts/11_build_story_data.py`：把 07 的結果整理成故事網站讀的 `site/data/story_temples.js`（幾秒鐘）
+
+一般只需要重跑 07、09、11：Windows 雙擊 `run_update.bat` 即可。
 
 ### 看預覽頁
 
@@ -101,7 +106,7 @@ Windows：雙擊 `start_preview.bat`，視窗不要關。其他系統：
 python -m http.server 8765 --directory site
 ```
 
-然後開 http://localhost:8765/3d.html 。資料更新後畫面沒變，按 `Ctrl + Shift + R`。
+然後開 http://localhost:8765/ （故事網站）或 http://localhost:8765/3d.html （3D 地理預覽）。故事網站也可以直接雙擊 `site/index.html` 開啟（需要網路）。資料更新後畫面沒變，按 `Ctrl + Shift + R`。
 
 ### 資料來源與授權
 
