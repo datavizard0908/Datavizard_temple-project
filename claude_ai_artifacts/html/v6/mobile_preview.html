@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>手機版面預覽｜神明住在哪裡？</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#1b1512;color:#F5EFE3;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center}
+  .bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:center;padding:.7rem 1rem;font-size:.85rem}
+  .bar b{font-weight:700;letter-spacing:.06em}
+  .bar button{font:inherit;color:#F5EFE3;background:none;border:1px solid rgba(245,239,227,.4);border-radius:999px;padding:.3rem .9rem;cursor:pointer}
+  .bar button[aria-pressed="true"]{background:#F5EFE3;color:#1b1512}
+  .bar span{opacity:.65}
+  .wrap{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:0 0 1rem}
+  .phone{border:10px solid #000;border-radius:34px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000;transform-origin:top center}
+  iframe{display:block;border:0;background:#F5EFE3}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>手機版面預覽</b>
+  <button type="button" data-w="360" data-h="800">360 × 800</button>
+  <button type="button" data-w="390" data-h="844" aria-pressed="true">390 × 844</button>
+  <button type="button" data-w="430" data-h="932">430 × 932</button>
+  <button type="button" data-src="m/index.html" aria-pressed="true">手機專用版</button>
+  <button type="button" data-src="index.html?full=1">原本的自適應版</button>
+  <button type="button" id="reload">重新載入</button>
+  <span id="info"></span>
+</div>
+<div class="wrap"><div class="phone" id="phone"><iframe id="f" src="m/index.html" title="手機版面"></iframe></div></div>
+<script>
+  /* 用固定寬度的框把網站包起來，框裡的版面會套用手機的排版規則。這是模擬，不是實機：沒有觸控手勢，也沒有手機瀏覽器的網址列 */
+  var f = document.getElementById('f'), phone = document.getElementById('phone'), info = document.getElementById('info'), cur = {w:390, h:844};
+  function fit(){
+    f.style.width = cur.w + 'px'; f.style.height = cur.h + 'px';
+    var room = window.innerHeight - phone.getBoundingClientRect().top - 16, k = Math.min(1, room/(cur.h + 20));
+    phone.style.transform = 'scale(' + k.toFixed(3) + ')';
+    info.textContent = '顯示比例 ' + Math.round(k*100) + '%・模擬畫面，非實機';
+  }
+  document.querySelectorAll('button[data-w]').forEach(function(b){
+    b.addEventListener('click', function(){
+      cur = {w:+b.dataset.w, h:+b.dataset.h};
+      document.querySelectorAll('button[data-w]').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      fit();
+    });
+  });
+  document.querySelectorAll('button[data-src]').forEach(function(b){
+    b.addEventListener('click', function(){ document.querySelectorAll('button[data-src]').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); f.src = b.dataset.src; });
+  });
+  /* 每次載入都加上時間，避免瀏覽器拿舊的暫存檔 */
+  function load(src){ f.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }
+  var curSrc = 'm/index.html'; document.querySelectorAll('button[data-src]').forEach(function(b){ b.addEventListener('click', function(){ curSrc = b.dataset.src; load(curSrc); }); });
+  document.getElementById('reload').addEventListener('click', function(){ load(curSrc); });
+  load(curSrc);
+  /* 手機的捲軸是浮在內容上的，不占寬度；這裡把框裡的捲軸藏起來，寬度才和實機一樣 */
+  f.addEventListener('load', function(){ try{ var d = f.contentDocument, s = d.createElement('style'); s.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}'; d.head.appendChild(s); }catch(e){} });
+  window.addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
