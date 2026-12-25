@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211B18">
+<title>神明住在哪裡？</title>
+<meta name="description" content="台灣的廟比便利商店還多。用公開資料看廟在哪裡、神明從哪裡來、人們求什麼，並找出離你最近的廟。Where Do the Gods Live? A data story about Taiwan’s temples.">
+<meta property="og:title" content="神明住在哪裡？ Where Do the Gods Live?">
+<meta property="og:description" content="用公開資料看台灣的廟：在哪裡、從哪裡來、人們求什麼。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%23B32B19'/%3E%3Cpath d='M7 21 24 9l17 12-3 3H10zM13 26h22v14H13z' fill='%23F5EFE3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Source+Sans+3:wght@400..700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 手機版：單欄、原生捲動，不載入立體地圖。顏色沿用電腦版：夜色、胭脂、朱砂、香火橘、紙色，一章一章由暗轉亮 */
+:root{
+  --night:#211B18; --dusk:#35211B; --ember:#4F2E22; --rouge:#701B16; --cinnabar:#B32B19; --incense:#E98A5C; --gold:#E3B56A; --sand:#EBD6B8; --paper:#F5EFE3; --teal:#2AA6A6;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --gut:22px; --nav:54px;
+}
+html[data-lang="en"]{--serif:"Source Serif 4",Georgia,"Noto Serif TC",serif; --sans:"Source Sans 3","Noto Sans TC","Segoe UI",sans-serif}
+html[data-lang="zh"] [data-l="en"],html[data-lang="en"] [data-l="zh"]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:0}
+body{overflow-wrap:break-word;margin:0;background:var(--night);color:var(--paper);font-family:var(--sans);font-size:15.5px;line-height:1.7;overflow-x:hidden;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+html[data-lang="en"] body{line-height:1.55}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--incense);outline-offset:3px}
+.nw{white-space:nowrap}
+
+/* 章節：每一章一個底色，上緣是一道浪 */
+.ch{position:relative;background:var(--bg);color:var(--fg);padding:56px var(--gut) 64px;--rule:rgba(245,239,227,.18);--soft:rgba(245,239,227,.68);--accent:var(--incense);--panel:rgba(245,239,227,.06)}
+.ch.light{--rule:rgba(33,27,24,.16);--soft:rgba(33,27,24,.66);--accent:var(--cinnabar);--panel:rgba(255,255,255,.5)}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:64px;display:block;pointer-events:none;overflow:hidden}
+.wave path{fill:var(--bg)}
+/* 每一層的形狀左右各畫一次、首尾相接，往旁邊流動一整段剛好接回原位；三層速度和方向不同，看起來就像浪在起伏 */
+.wave g{transform-box:fill-box;animation:drift var(--d,30s) linear infinite;animation-play-state:paused;will-change:transform}
+.wave.run g{animation-play-state:running}
+.wave g:nth-child(2){animation-direction:reverse}
+@keyframes drift{to{transform:translateX(-50%)}}
+.ch-no{display:flex;align-items:baseline;gap:.7rem;color:var(--accent);font-family:var(--serif);margin-bottom:14px}
+.ch-no b{font-size:38px;line-height:1;font-weight:500;font-family:"Source Serif 4",Georgia,serif}
+.ch-no span{font-size:14px;letter-spacing:.18em}
+html[data-lang="en"] .ch-no span{letter-spacing:.04em}
+.ch h2{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.4;letter-spacing:.01em;text-wrap:balance}
+.ch h3{font-family:var(--serif);font-weight:700;font-size:19.5px;line-height:1.45;margin:44px 0 8px;text-wrap:balance}
+.lead{margin-top:10px;color:var(--soft)}
+.ch p + p{margin-top:.7em}
+.note{font-size:12.5px;line-height:1.65;color:var(--soft);margin-top:14px}
+.note a{text-underline-offset:3px}
+.hl{color:var(--accent);font-weight:700}
+
+/* 一個畫面一段內容：每一段至少占滿一個畫面高，捲動停在段落開頭附近時會自動對齊，上下兩段不會擠在同一個畫面裡。
+   比一個畫面高的段落照常往下捲 */
+html{scroll-snap-type:y proximity}
+/* 短的段落不貼底、也不放正中央：上方留白是下方的兩倍，內容的重心落在畫面下方三分之一的位置 */
+.blk{min-height:calc(100svh - var(--nav) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-start;padding:34px 0;scroll-snap-align:start}
+.blk::before{content:"";flex:2 1 0}
+.blk::after{content:"";flex:1 1 0}
+.blk.b-open::before,.blk.b-sum::before,.blk.b-sum::after{display:none}
+.blk > *{flex:none}
+.blk > h3:first-child{margin-top:0}
+.blk > .seg,.blk > .more,.blk > .skip{align-self:flex-start}
+.blk.b-open{padding-top:0;justify-content:flex-start}
+.blk.b-open > .open{margin-top:0}
+.ch.top-open{padding-top:0}
+.blk.b-sum{padding:0}
+.blk.b-sum > .sum{margin-top:0;flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-end}
+.sum-in{margin-bottom:clamp(40px,11svh,104px)}   /* 小結的文字不貼底，往上提到下方三分之一 */
+.ch > .blk:first-of-type:not(.b-open){padding-top:0}
+.cover{scroll-snap-align:start}
+
+/* 封面 */
+.cover{position:relative;min-height:calc(100svh - var(--nav) - env(safe-area-inset-bottom));background:var(--paper);color:var(--night);padding:0 var(--gut) 0;display:flex;flex-direction:column;justify-content:flex-start}
+/* 封面比一個畫面多出一截：下一章的浪疊在這多出來的部分，所以一開始看不到，往下滑才浮出來 */
+.cover::after{content:"";display:block;flex:none;height:96px}
+.cover-in{flex:none;min-height:calc(100svh - var(--nav) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.cover-in::before{content:"";flex:3 1 0;min-height:30svh}
+.cover-in::after{content:"";flex:1 1 0;min-height:18px}
+.cover-art{position:absolute;inset:0 0 auto 0;height:48svh;overflow:hidden}
+.cover-art img{width:100%;height:100%;object-fit:cover;object-position:62% 30%;display:block;-webkit-mask-image:linear-gradient(#000 30%,transparent 80%);mask-image:linear-gradient(#000 30%,transparent 80%)}   /* 圖從上方三成就開始淡出，到標題的位置已經幾乎是紙色，標題才讀得清楚 */
+.cover h1{position:relative;font-family:var(--serif);font-weight:900;font-size:clamp(42px,13vw,58px);line-height:1.12;letter-spacing:.04em;color:var(--cinnabar);margin-top:0}
+html[data-lang="en"] .cover h1{font-weight:500;font-style:italic;letter-spacing:-.02em;font-size:clamp(38px,11.4vw,52px);line-height:1.02}
+.cover .sub{font-family:"Noto Serif TC",serif;letter-spacing:.4em;color:var(--cinnabar);font-size:16px;margin-top:10px}
+.cover p.lead{color:rgba(33,27,24,.78);margin-top:16px}
+.cover .go{display:grid;gap:10px;margin-top:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.5rem 1.2rem;border-radius:999px;border:1.5px solid currentColor;background:none;font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.08em;cursor:pointer;text-decoration:none}
+html[data-lang="en"] .btn{letter-spacing:.01em}
+.btn.solid{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--paper)}
+.btn.ghost{color:var(--cinnabar)}
+.btn svg{width:18px;height:18px;flex:none}
+.lang{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;border-radius:999px;background:rgba(33,27,24,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:3px;box-shadow:0 0 0 1px rgba(245,239,227,.18)}
+.lang button{min-width:44px;height:34px;border:0;border-radius:999px;background:none;color:rgba(245,239,227,.8);font-size:13px;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--incense);color:var(--night)}
+
+/* 第一章：二選一 */
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.guess button{min-height:112px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:16px;cursor:pointer;padding:12px 8px;line-height:1.35}
+.guess svg{width:40px;height:40px}
+.guess button[aria-pressed="true"]{border-color:var(--accent);background:rgba(233,138,92,.14)}
+.guess.done button[aria-pressed="false"]{opacity:.5}
+.skip{background:none;border:0;padding:12px 0;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.answer{margin-top:26px;border-top:1px solid var(--rule);padding-top:24px}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.versus div{border-left:4px solid var(--c);padding-left:12px}
+.versus b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(30px,9.4vw,40px);line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.versus span{font-size:13px;color:var(--soft)}
+.verdict{font-family:var(--serif);font-size:17.5px;line-height:1.55;margin-top:18px}
+
+/* 長條圖（縣市、功能、月份） */
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;margin:14px 0 6px}
+.seg button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:14px;cursor:pointer;color:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:700}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin:6px 0 10px}
+.lg i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.cty li{display:grid;grid-template-columns:5.4em 1fr;align-items:center;gap:8px;padding:5px 0}
+html[data-lang="en"] .cty li{grid-template-columns:7.6em 1fr}
+.cty .nm{font-size:13px;line-height:1.3;text-align:right}
+.cty li.top .nm{font-weight:700;font-size:14px}
+.cty .bars{display:grid;gap:2px;min-width:0}
+.cty .bar{display:flex;align-items:center;gap:6px;height:7px}
+.cty .bar i{display:block;height:100%;border-radius:0 3px 3px 0;background:var(--c);min-width:2px}
+.cty .bar.main{height:12px}
+.cty .bar b{font-size:13px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums;font-weight:700}
+.hbar li{padding:9px 0;border-bottom:1px solid var(--rule)}
+.hbar .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.hbar .row b{font-family:var(--serif)}
+.hbar .row span{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;white-space:nowrap}
+.hbar .row span strong{color:var(--fg);font-size:15.5px;margin-right:6px}
+.hbar .track{height:8px;margin-top:6px;border-radius:4px;background:var(--rule);overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--c,var(--accent));border-radius:4px}
+.more{margin-top:10px;min-height:44px;background:none;border:0;color:var(--accent);font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
+.cols{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:18px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.cols i{display:block;width:100%;background:var(--c,var(--accent));border-radius:2px 2px 0 0}
+.cols b{font-size:11px;line-height:1.5;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.axis{display:flex;gap:3px;font-size:12px;color:var(--soft);margin-top:4px}
+.axis span{flex:1;text-align:center}
+.axis.years{position:relative;display:block;height:1.6em}.axis.years span{position:absolute;transform:translateX(-50%)}.axis.years span:first-child{transform:none;margin-left:-.3em}
+
+/* 圖表進到畫面才長出來（.rv 進畫面後加上 .in）；按鈕按下去有一點回饋 */
+@media (prefers-reduced-motion:no-preference){
+  .rv:not(.in) .bar i,.rv:not(.in) .track i,.rv:not(.in) .two i{transform:scaleX(0)}
+  .rv:not(.in).cols i{transform:scaleY(0)}
+  .rv:not(.in) .bar b,.rv:not(.in).cols b{opacity:0}
+  .rv:not(.in).era i{transform:scaleX(0)}
+  .rv.era i{transform-origin:0 50%}
+  .rv:not(.in).pie path{opacity:0;transform:scale(.9)}
+  .rv:not(.in).versus div{opacity:0;transform:translateY(8px)}
+  .rv .bar i,.rv .track i,.rv .two i{transform-origin:0 50%}
+  .rv.cols i{transform-origin:50% 100%}
+  .rv.pie path{transform-origin:0 0}
+  .rv.in .bar i,.rv.in .track i,.rv.in .two i{animation:growx .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*28ms)}
+  .rv.in.cols i{animation:growy .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*22ms)}
+  .rv.in .bar b,.rv.in.cols b{animation:fadein .5s both;animation-delay:calc(var(--i,0)*28ms + .45s)}
+  .rv.in.era i{animation:growx .7s cubic-bezier(.2,.7,.2,1) both}.rv.in.era i:nth-child(2){animation-delay:.25s}.rv.in.era i:nth-child(3){animation-delay:.5s}
+  .rv.in.pie path{animation:pop .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*110ms)}
+  .rv.in.versus div{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}.rv.in.versus div + div{animation-delay:.14s}
+  .map.in .arc{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(var(--i,0)*90ms)}
+  .map.in .o{animation:pop .5s both}
+  .answer.fresh{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .btn,.guess button,.wish button,.kq .opts button,.seg button,.nav a{transition:transform .14s ease,background-color .2s,border-color .2s,color .2s,opacity .2s}
+  .btn:active,.guess button:active,.wish button:active,.kq .opts button:not([disabled]):active{transform:scale(.972)}
+  .nav a:active{transform:scale(.94)}
+}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.nav .prog{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--incense);transform-origin:0 50%;transform:scaleX(0);opacity:.55;pointer-events:none}
+
+/* 圓餅圖 */
+.pie{display:block;width:min(64vw,250px);margin:22px auto 8px}
+.pie text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.pielg li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rule)}
+.pielg i{width:14px;height:14px;border-radius:3px;margin-top:8px;background:var(--c)}
+.pielg b{display:block;font-family:var(--serif);font-size:15.5px;line-height:1.5}
+.pielg small{display:block;font-size:12.5px;line-height:1.55;color:var(--soft)}
+.pielg em{font-style:normal;font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums}
+
+/* 橫向滑動的卡片 */
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px calc(var(--gut)*-1) 0;padding:0 var(--gut) 6px;scroll-padding:0 var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail > *{flex:0 0 86%;scroll-snap-align:start;scroll-snap-stop:always}
+.rail > *:last-child{margin-right:0}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--rule);transition:background .2s,transform .2s}
+.dots i.on{background:var(--accent);transform:scale(1.35)}
+.swipe{font-size:13px;color:var(--soft);text-align:center;margin-top:8px}
+.god{background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--c,var(--accent));border-radius:6px;padding:18px 18px 20px}
+.god .top{display:flex;gap:14px;align-items:center}
+.god .fig{flex:0 0 84px}.god .fig svg{display:block;width:84px;height:auto}
+.god h4{margin:0;font-family:var(--serif);font-size:21px;line-height:1.3}
+.god .from{font-size:13px;color:var(--soft);line-height:1.5;margin-top:2px}
+.god .n{margin-top:12px;font-size:13px;color:var(--soft)}
+.god .n b{font-family:"Source Serif 4",Georgia,serif;font-size:30px;line-height:1;color:var(--c,var(--accent));margin-right:8px;font-variant-numeric:tabular-nums}
+.god .txt{margin-top:10px;font-size:14.5px;line-height:1.7}
+html[data-lang="en"] .god .txt{line-height:1.55}
+.facts{margin-top:12px;border-top:1px solid var(--rule);font-size:13px}
+.facts div{display:grid;grid-template-columns:5.6em 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+html[data-lang="en"] .facts div{grid-template-columns:7.4em 1fr}
+.facts dt{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;border:1px solid var(--rule)}
+.cite{font-size:12px;line-height:1.6;color:var(--soft);margin-top:12px}
+
+/* 倍數 */
+.ratio li{padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.ratio b{font-family:var(--serif);font-size:16px}
+.ratio .x{grid-row:span 2;font-family:"Source Serif 4",Georgia,serif;font-size:28px;line-height:1;color:var(--c)}
+.ratio .x small{font-size:16px}
+.ratio .two{display:grid;gap:4px}
+.ratio .two div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.ratio .two span{white-space:nowrap}
+.ratio .two i{flex:none;display:block;height:8px;border-radius:0 4px 4px 0;background:var(--c)}
+.ratio .two div + div i{background:rgba(245,239,227,.35)}
+
+/* 街區故事 */
+.hood{background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.hood img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#2a1c16}
+.hood .in{padding:16px 18px 20px}
+.hood h4{margin:0;font-family:var(--serif);font-size:18px;line-height:1.45}
+.hood p{font-size:14.5px;margin-top:8px}
+.tl{margin-top:14px;border-left:2px solid var(--accent);padding-left:14px;display:grid;gap:8px}
+.tl li{font-size:13.5px;line-height:1.5}
+.tl b{display:block;font-family:"Source Serif 4",Georgia,serif;color:var(--accent);font-size:15.5px}
+.so{margin-top:16px;padding:12px 14px;background:rgba(233,138,92,.13);border-left:3px solid var(--accent);font-size:14.5px}
+.so b{display:block;font-size:12px;letter-spacing:.14em;color:var(--accent);margin-bottom:2px}
+.era{display:flex;height:34px;border-radius:4px;overflow:hidden;margin-top:18px}
+.era i{display:block;background:var(--c)}
+.eralg{display:grid;gap:8px;margin-top:12px}
+.eralg li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;font-size:14px}
+.eralg i{width:14px;height:14px;border-radius:3px;background:var(--c);align-self:center}
+.eralg b{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-variant-numeric:tabular-nums}
+
+/* 小結 */
+.sum{margin:56px calc(var(--gut)*-1) -64px;padding:170px var(--gut) 76px;background:var(--rouge);color:var(--paper)}
+.ch.light .sum{background:var(--paper);color:var(--night)}
+.sum::after{content:"";position:absolute;left:0;right:0;top:0;height:90px;z-index:-1;background:linear-gradient(var(--bg),transparent)}   /* 小結上緣從這一章的底色慢慢化進插圖，不留一條線 */
+.sum .k{font-size:13px;letter-spacing:.2em;color:var(--incense)}
+.ch.light .sum .k{color:var(--rouge)}
+.sum h3{margin:6px 0 10px;font-size:19.5px;line-height:1.5}
+.sum p{font-size:14.5px}
+.sum p br{display:none}
+html[data-lang="en"] .sum p br{display:inline}
+.sum .next{margin-top:18px;padding-top:16px;border-top:1px solid rgba(245,239,227,.25);font-family:var(--serif)}
+.ch.light .sum .next{border-top-color:rgba(33,27,24,.18)}
+
+/* 找廟 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 6px;font-size:13px;color:var(--soft)}
+.steps li{border-top:3px solid var(--rule);padding-top:6px}
+.steps li.on{border-top-color:var(--accent);color:var(--fg);font-weight:700}
+.wish{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.wish button{min-height:82px;text-align:left;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);padding:12px 12px 10px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.wish b{font-family:var(--serif);font-size:16px;line-height:1.35}
+.wish small{font-size:12.5px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.wish small i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.wish button[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.qbox{margin-top:22px;padding-top:20px;border-top:1px solid var(--rule)}
+.qbox h4{margin:0 0 6px;font-family:var(--serif);font-size:17.5px;line-height:1.5}
+select{width:100%;min-height:50px;margin-top:10px;padding:0 14px;border-radius:6px;border:1.5px solid var(--rule);background:#fff;color:var(--night);font:inherit;font-size:16px}
+.or{font-size:14px;color:var(--soft);margin-top:12px}
+.msg{min-height:1.4em;font-size:14px;color:var(--cinnabar);margin-top:8px}
+.res li{padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px}
+.res li > span{min-width:0;overflow-wrap:anywhere}   /* 有些廟的英文名是很長的一串拼音，要能折行，不然會把整頁撐寬 */
+.res .no{width:30px;height:30px;border-radius:50%;background:var(--night);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:15px;margin-top:2px}
+.res b{display:block;font-family:var(--serif);font-size:16.5px;line-height:1.4}
+.res small{display:block;font-size:13px;line-height:1.6;color:var(--soft)}
+.res a{display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:var(--cinnabar);text-underline-offset:4px}
+
+/* 祝福籤 */
+.lot{position:fixed;inset:0;z-index:100;background:#3A2A21;color:#F7E9D0;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) var(--gut) 34px}
+.lot[hidden]{display:none}
+.lot .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid rgba(247,233,208,.6);background:rgba(247,233,208,.1);font-weight:700;font-size:15px;cursor:pointer}
+.lot .k{color:var(--gold);font-size:15px;margin-top:20px}
+.lot h2{font-family:var(--serif);font-size:21px;line-height:1.5;color:#FBEFD9;margin-top:4px}
+/* 籤的寬高直接算出來、用外層置中：按鈕靠 aspect-ratio 推寬度時，有些瀏覽器不會置中，翻面時正反兩面的位置也會對不上 */
+.cardwrap{display:flex;justify-content:center;margin-top:22px}
+.card{--h:min(62svh,560px);flex:none;display:block;position:relative;height:var(--h);width:calc(var(--h)*.36);margin:0;padding:0;border:0;border-radius:0;background:none;perspective:1400px;cursor:pointer;-webkit-appearance:none;appearance:none;overflow:visible}
+.card:focus-visible{outline-offset:6px}
+.card canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#lotB,.card.back #lotF{transform:rotateY(180deg)}.card.back #lotB{transform:rotateY(360deg)}
+.lot .flip{display:block;margin:6px auto 0;min-height:44px;background:none;border:0;color:#E9CFA6;font-size:15px;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.lot .dl{width:100%;margin-top:10px;background:#F7E9D0;border-color:#F7E9D0;color:#3A2A21}
+.lot .dl[disabled]{opacity:.55}
+.lot .lmsg{min-height:1.4em;font-size:14px;color:var(--gold);margin-top:8px;text-align:center}
+.lot .lmsg img{display:block;width:min(100%,220px);margin:10px auto 0}
+.lot .fine{font-size:13px;line-height:1.7;color:rgba(247,233,208,.66);margin-top:18px}
+
+/* 圖像：各章開頭的老照片、靜態地圖、七間廟、考考你 */
+.open{position:relative;isolation:isolate;overflow:hidden;margin:-56px calc(var(--gut)*-1) 0;padding:64px var(--gut) 22px;min-height:66svh;display:flex;flex-direction:column;justify-content:flex-end}
+.open .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.5;filter:sepia(.45) contrast(1.06);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 120px);mask-image:linear-gradient(to bottom,transparent 0,#000 120px)}
+/* 支援的瀏覽器上，底圖隨捲動慢慢位移，有一點景深 */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.open .bg{height:116%;top:-8%;animation:par linear both;animation-timeline:view()}}}
+@keyframes par{from{transform:translateY(-5%)}to{transform:translateY(5%)}}
+.open::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--bg) 50%,transparent) 40%,var(--bg) 96%)}
+.ch.light .open .bg{opacity:.6}
+.open.sub{margin-top:36px;padding-top:40px;min-height:44svh}
+.open.sub h3{margin-top:0}
+.open .cap{font-size:11px;line-height:1.5;color:var(--soft);margin-top:12px}
+.open .cap a{text-underline-offset:3px}
+.open + *{margin-top:8px}
+.sum{position:relative;isolation:isolate;overflow:hidden}
+.sum .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.sum::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(88,22,18,0) 0,rgba(88,22,18,.25) 80px,rgba(88,22,18,.9) 178px,rgba(88,22,18,.93))}
+.ch.light .sum::before{background:linear-gradient(to bottom,rgba(245,239,227,0) 0,rgba(245,239,227,.25) 80px,rgba(245,239,227,.9) 178px,rgba(245,239,227,.94))}
+.map{margin-top:16px}
+.map svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.map.tall svg{width:min(72%,290px)}
+.map.wide svg{width:100%}
+.xmap{position:relative;width:calc(100% + var(--gut)*2);margin:0 calc(var(--gut)*-1)}
+.xmap > *{position:absolute;inset:0;width:100%;height:100%}
+.map text{font-family:var(--sans);font-size:11px;fill:rgba(245,239,227,.8);paint-order:stroke;stroke:rgba(33,27,24,.75);stroke-width:2.5px;stroke-linejoin:round}
+.map .pin circle{fill:var(--paper);stroke:var(--night);stroke-width:1.5}
+.map .pin text{fill:var(--night);stroke:none;font-weight:700;font-size:11px;text-anchor:middle}
+.map .wait{font-size:13px;color:var(--soft);text-align:center;padding:40px 0}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:16px 0 4px}
+.g5 li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.g5 .fig{display:block;width:100%;max-width:56px}
+.g5 .fig svg{display:block;width:100%;height:auto}
+.g5 b{font-family:var(--serif);font-size:12.5px;line-height:1.3;font-weight:700;padding-top:5px;border-top:3px solid var(--c);width:100%}   /* 名字上方那一條是地圖上線的顏色 */
+html[data-lang="en"] .g5 b{font-size:11px;line-height:1.25;font-family:var(--sans)}
+.mlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--soft)}
+.mlg span{display:inline-flex;align-items:center;gap:6px}
+.mlg i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.mlg i.dot{border-radius:50%}
+.no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--paper);color:var(--night);font:700 12.5px/1 var(--sans);margin-right:8px;vertical-align:.12em}
+.walk{margin-top:14px;border-left:2px solid var(--accent);padding-left:14px}
+.walk li{display:grid;grid-template-columns:3.4em 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.walk i{font-style:normal;font-family:"Source Serif 4",Georgia,serif;font-size:17px;color:var(--accent);grid-row:span 2}
+.walk b{font-family:var(--serif);font-size:15.5px;line-height:1.45}
+.walk small{font-size:12.5px;color:var(--soft)}
+.kq .n{font-size:13px;color:var(--soft);margin-top:16px}
+.kq h4{margin:4px 0 12px;font-family:var(--serif);font-size:18px;line-height:1.5}
+.kq .opts{display:grid;gap:8px}
+.kq .opts button{min-height:46px;text-align:left;padding:8px 14px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);font-size:15px;line-height:1.45;cursor:pointer}
+.kq .opts button[disabled]{cursor:default;opacity:.6}
+.kq .opts button.ok{opacity:1;border-color:#166B3C;background:rgba(22,107,60,.12);font-weight:700}
+.kq .opts button.bad{opacity:1;border-color:var(--cinnabar);background:rgba(179,43,25,.1)}
+.kq .exp{margin-top:12px;padding:10px 14px;border-left:3px solid var(--accent);background:rgba(179,43,25,.06);font-size:14.5px}
+.kq .exp{min-height:6.4em}
+.kq .exp.empty{border-left-color:var(--rule);background:none;outline:1px dashed var(--rule);outline-offset:-1px;color:var(--soft)}
+.kq .exp b{display:block;font-size:13px;margin-bottom:2px}
+.kq .btn[disabled]{opacity:.4;cursor:default}
+.kq .score{font-family:var(--serif);font-size:22px;margin-top:14px}
+.lot .lantern{position:absolute;top:0;right:10px;width:64px;height:auto;pointer-events:none}
+
+/* 最後一頁 */
+.fin h2{color:var(--cinnabar)}
+.fin .fin-h{font-family:var(--serif);font-size:18px;color:var(--cinnabar);margin:34px 0 4px}
+.fin .fin-p{font-size:15px;color:var(--soft);margin-bottom:6px}
+.fin .fin-meta > div{padding:12px 0;border-top:1px solid var(--rule)}
+.fin dt{font-size:13px;color:var(--soft);letter-spacing:.06em}
+.fin dd{font-size:14.5px;line-height:1.7}
+.fin dd b{font-family:var(--serif);font-size:18px;margin-right:10px}
+.fin .fin-team i{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--cinnabar);margin:0 9px;vertical-align:middle}
+.fin a{text-underline-offset:3px;text-decoration-color:rgba(179,43,25,.5)}
+.src-ch{padding:14px 0 4px;border-top:1px solid var(--rule)}
+.src-ch h4{margin:0 0 6px;font-family:var(--serif);font-size:15.5px;display:flex;align-items:baseline;gap:8px}
+.src-ch h4 b{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:18px;color:var(--cinnabar)}
+.src-ch ul{display:grid;gap:7px;padding-bottom:10px}
+.src-ch li{font-size:13px;line-height:1.65;padding-left:12px;position:relative;overflow-wrap:anywhere}
+.src-ch li::before{content:"";position:absolute;left:0;top:.72em;width:4px;height:4px;border-radius:50%;background:var(--cinnabar);opacity:.6}
+
+/* 底部的章節列：放在拇指好按的位置 */
+.nav{position:fixed;z-index:50;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(27,21,18,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(245,239,227,.14)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:rgba(245,239,227,.55);font-size:12px;line-height:1.2;position:relative}
+.nav a b{font-family:"Source Serif 4",Georgia,serif;font-size:16px;font-weight:500}
+.nav a[aria-current="true"]{color:var(--paper)}
+.nav a::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--incense);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.nav a[aria-current="true"]::before{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card canvas{transition:none}}
+/* 這一頁是給手機看的；在寬螢幕上置中成一欄 */
+@media (min-width:700px){body{max-width:480px;margin:0 auto;box-shadow:0 0 0 100vmax #120d0b}.nav{max-width:480px;left:50%;transform:translateX(-50%)}.lang{right:calc(50% - 228px)}.cover-art{height:46svh}}
+</style>
+</head>
+<body>
+<div class="lang" role="group" aria-label="語言 Language"><button type="button" data-set="zh" aria-pressed="true">中文</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+<main id="app"></main>
+<nav class="nav" id="nav" aria-label="章節 Chapters"></nav>
+<div class="lot" id="lot" hidden role="dialog" aria-modal="true" aria-label="祝福籤 Blessing card"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const MD = window.MD, S = MD.stats, $ = id => document.getElementById(id), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let LANG = /[?&]lang=en\b/.test(location.search) ? 'en' : 'zh';
+const T = (zh, en) => LANG === 'en' ? en : zh, NUM = n => Number(n).toLocaleString('en-US'), PCT = (a, b, d) => (a/b*100).toFixed(d || 0) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const st = {guess:null, shown:false, sort:'t', allFn:false, wish:null, loc:null, res:[], qmsg:''};
+const C_T = '#E0553D', C_S = '#2AA6A6';
+const CH = [['c1', '01', '廟有多少', 'How many'], ['c2', '02', '探尋起源', 'Origins'], ['c3', '03', '落地生根', 'Roots'], ['c4', '04', '日常祈求', 'Wishes'], ['c5', '05', '找你的廟', 'Find yours']];
+const chTitle = {c1:['廟有多少', 'How many temples?'], c2:['探尋起源', 'Exploring the origins'], c3:['落地生根', 'Putting down roots'], c4:['日常生態系', 'An everyday ecosystem'], c5:['找你身邊的廟', 'Find temples near you']};
+const WAVE = (() => {   /* 三層浪，由淡到實；每層是幾個整數倍頻率的正弦波相加，所以左右接得起來 */
+  const layer = (base, amp, k1, k2, ph, op, d) => { let p = 'M0 64'; for(let x = 0; x <= 780; x += 10){ const u = x/390*Math.PI*2; p += 'L' + x + ' ' + (base + amp*(.62*Math.sin(u*k1 + ph) + .38*Math.sin(u*k2 - ph*1.7))).toFixed(1); } return `<g style="--d:${d}s"><path opacity="${op}" d="${p}L780 64Z"/></g>`; };
+  return '<svg class="wave" viewBox="0 0 390 64" preserveAspectRatio="none" aria-hidden="true">' + layer(20, 9, 1, 3, .4, .22, 46) + layer(32, 8, 2, 3, 1.9, .5, 34) + layer(46, 7, 1, 2, 3.1, 1, 25) + '</svg>';
+})();
+const wave = () => WAVE;
+const head = id => `<p class="ch-no"><b>${CH.find(c => c[0] === id)[1]}</b><span>${T(...chTitle[id])}</span></p>`;
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5 21 12l-7.5 7.5-1.8-1.8 4.4-4.4H3v-2.6h13.1l-4.4-4.4z" fill="currentColor"/></svg>';
+const fillX = h => h.replace(/<span data-x="([^"]+)"><\/span>/g, (m, k) => {
+  if(k === 'diff') return NUM(S.temples - S.stores);
+  if(k === 'cwin:t') return MD.counties.filter(c => c.t > c.s).length;
+  if(k === 'pctof:basin_pre1895/basin_dated') return PCT(S.basin.pre, S.basin.dated);
+  if(k === 'n:fest.days_with_events') return NUM(S.fest.days);
+  return m;
+});
+/* 電腦版當底圖用的照片與古地圖，手機版也放在文字後面當底圖，不另外排成一張圖 */
+const open = (k, inner, sub) => { const a = MD.art[k]; return `<div class="open${sub ? ' sub' : ''}"><img class="bg" src="${a.src}" alt=""${sub ? ' loading="lazy"' : ''}>${inner}</div>`; };
+const map = (k, cls) => `<div class="map ${cls}" data-map="${k}"><p class="wait">${T('地圖載入中…', 'Loading the map…')}</p></div>`;
+const sum = (i, nextId) => { const s = MD.sums[i], e = LANG === 'en' ? 1 : 0; return `<aside class="sum"><img class="bg" src="${MD.sumArt[i]}" alt="" loading="lazy"><div class="sum-in"><p class="k">${T('小結', 'In short')}</p><h3>${s.h[e]}</h3><p>${fillX(s.p[e])}</p>${s.next[e] ? `<p class="next">${fillX(s.next[e]).replace(/<br>/g, ' ')}</p>` : ''}</div></aside>`; };
+const rail = (id, items) => `<div class="rail" id="${id}" tabindex="0">${items.join('')}</div><div class="dots" data-for="${id}" aria-hidden="true">${items.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><p class="swipe">${T('左右滑動，看下一張', 'Swipe to see the next card')}</p>`;
+
+/* ---------- 封面 ---------- */
+function cover(){
+  const e = LANG === 'en' ? 'en' : 'zh';
+  return `<header class="cover" id="top"><div class="cover-art" aria-hidden="true"><img src="hero.jpg" alt=""></div>
+    <div class="cover-in"><h1>${T('神明住在<br>哪裡？', 'Where Do the<br>Gods Live?')}</h1>${LANG === 'en' ? '<p class="sub">神明住在哪裡</p>' : ''}
+    ${MD.hero[e].map(p => `<p class="lead">${p}</p>`).join('')}
+    <div class="go"><a class="btn solid" href="#c1">${T('從頭開始', 'Start the story')}${arrow}</a><a class="btn ghost" href="#c5">${T('直接找你的廟', 'Find your temple')}${arrow}</a></div></div></header>`;
+}
+
+/* ---------- 01 ---------- */
+function c1(){
+  const d = S.temples - S.stores, win = MD.counties.filter(c => c.t > c.s).length, mx = Math.max(...MD.counties.map(c => Math.max(c.t, c.s))), k = st.sort;
+  const rows = MD.counties.slice().sort((a, b) => b[k] - a[k]);
+  const right = st.guess === 't';
+  const ans = st.shown ? `<div class="answer${st.fresh ? ' fresh' : ''}" id="ans">
+      <div class="versus rv"><div style="--c:${C_T}"><b>${NUM(S.temples)}</b><span>${T('間登記的廟', 'registered temples')}</span></div><div style="--c:${C_S}"><b>${NUM(S.stores)}</b><span>${T('家四大超商門市', 'stores of the four big chains')}</span></div></div>
+      <p class="verdict">${st.guess ? (right ? T('你猜對了。', 'You got it. ') : T('答案是廟。', 'The answer is temples. ')) : ''}${T(`廟比便利商店多 <span class="hl">${NUM(d)}</span> 間，幾乎平手。`, `Temples lead by just <span class="hl">${NUM(d)}</span>. It is almost a tie.`)}</p>
+      <h3>${T('答案要看你住在哪裡', 'It depends on where you live')}</h3>
+      <p class="lead">${T(`22 個縣市裡，<span class="hl">${win}</span> 個是廟比較多，${22 - win} 個是便利商店比較多。`, `Of the 22 cities and counties, <span class="hl">${win}</span> have more temples and ${22 - win} have more convenience stores.`)}</p>
+      <div class="seg" role="group" aria-label="${T('排序', 'Sort')}"><button type="button" data-sort="t" aria-pressed="${k === 't'}">${T('依廟數', 'By temples')}</button><button type="button" data-sort="s" aria-pressed="${k === 's'}">${T('依便利商店', 'By stores')}</button></div>
+      <p class="lg"><span><i style="--c:${C_T}"></i>${T('廟', 'Temples')}</span><span><i style="--c:${C_S}"></i>${T('便利商店', 'Stores')}</span></p>
+      <ol class="cty rv">${rows.map((c, i) => { const bar = (key, col) => `<div class="bar${key === k ? ' main' : ''}" style="--c:${col}"><i style="width:${(c[key]/mx*78).toFixed(1)}%"></i>${key === k ? `<b>${NUM(c[key])}</b>` : ''}</div>`; return `<li class="${i < 5 ? 'top' : ''}" style="--i:${i}"><span class="nm">${T(c.zh, c.en.replace(/ (City|County)$/, ''))}</span><div class="bars">${bar('t', C_T)}${bar('s', C_S)}</div></li>`; }).join('')}</ol>
+      <h3>${T('再拆到鄉鎮市區', 'Down to the township')}</h3>
+      <p class="lead">${T(`全台有 <span class="hl">${MD.townWin.temples}</span> 個鄉鎮市區是廟比較多，${MD.townWin.stores} 個是便利商店比較多。便利商店多的地方，集中在北部和幾個都會區。`, `Temples lead in <span class="hl">${MD.townWin.temples}</span> townships and stores in ${MD.townWin.stores}. The places where stores lead cluster in the north and a few metropolitan areas.`)}</p>
+      ${map('ts', 'tall')}
+      <p class="mlg"><span><i style="--c:#E0553D"></i>${T('廟多 4 倍以上', 'Temples 4× or more')}</span><span><i style="--c:#8C4A3F"></i>${T('廟略多', 'Slightly more temples')}</span><span><i style="--c:#3A6868"></i>${T('便利商店略多', 'Slightly more stores')}</span><span><i style="--c:#2AA6A6"></i>${T('便利商店多 4 倍以上', 'Stores 4× or more')}</span><span><i style="--c:#473C36"></i>${T('合計不到 10 間', 'Fewer than 10 in total')}</span></p>
+      <p class="note">${T('這張圖不能縮放；金門、馬祖沒有畫在圖上。', 'This map does not zoom. Kinmen and Matsu are not drawn.')}</p>
+      ${sum(0)}</div>` : '';
+  return `<section class="ch" id="c1" style="--bg:var(--night);--fg:var(--paper)">${wave()}${open('c1a', `${head('c1')}
+    <h2>${T('台灣的廟和便利商店，哪一個多？', 'Does Taiwan have more temples or more convenience stores?')}</h2>
+    <p class="lead">${T('先猜猜看，選一個就看答案。', 'Take a guess. Pick one to see the answer.')}</p>`)}
+    <div class="guess${st.guess ? ' done' : ''}" role="group" aria-label="${T('猜猜看', 'Your guess')}">
+      <button type="button" data-g="t" aria-pressed="${st.guess === 't'}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20 24 8l18 12-3 3H9zM12 25h24v15H12z" fill="${C_T}"/></svg>${T('廟比較多', 'More temples')}</button>
+      <button type="button" data-g="s" aria-pressed="${st.guess === 's'}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 14h30l3 7H6zM10 23h28v17H10z" fill="${C_S}"/></svg>${T('便利商店比較多', 'More stores')}</button>
+    </div>${st.shown ? '' : `<button type="button" class="skip" data-skip>${T('不猜了，直接看答案', 'Skip and show the answer')}</button>`}${ans}</section>`;
+}
+
+/* ---------- 02 ---------- */
+function arc(r0, r1, a0, a1){ const p = (r, a) => [(r*Math.sin(a)).toFixed(2), (-r*Math.cos(a)).toFixed(2)], big = a1 - a0 > Math.PI ? 1 : 0; return `M${p(r1, a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0, a0)}Z`; }
+function c2(){
+  const cols = ['#FFB454', '#CF7A3E', '#96523A', '#73403A'], tot = MD.originTotal; let a = 0;
+  const pie = MD.origin.map((r, i) => { const a0 = a, a1 = a + r.n/tot*Math.PI*2; a = a1; const m = (a0 + a1)/2, p = r.n/tot; return `<path style="--i:${i}" d="${arc(52, 98, a0 + .008, a1 - .008)}" fill="${cols[i]}"/>` + (p >= .07 ? `<text x="${(75*Math.sin(m)).toFixed(1)}" y="${(-75*Math.cos(m) + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${i < 2 ? '#211B18' : '#F5EFE3'}">${(p*100).toFixed(0)}%</text>` : ''); }).join('');
+  const gods = MD.gods5.map(g => `<article class="god" style="--c:${g.col}"><div class="top"><div class="fig">${g.fig}</div><div><h4>${T(g.zh, g.en)}</h4><p class="from">${T('起源：', 'Origin: ')}${T(...g.from)}</p></div></div>
+      <p class="n"><b>${NUM(g.n)}</b>${T('間廟以祂為主神', 'temples have this main god')}</p>
+      <p class="txt">${T(...g.who)}</p>
+      <dl class="facts"><div><dt>${T('人們求什麼', 'People ask for')}</dt><dd>${T(...g.pray) || '—'}</dd></div><div><dt>${T('廟最多的縣市', 'Most temples in')}</dt><dd>${g.top.slice(0, 3).map(t => `${T(t[0], (MD.counties.find(c => c.zh === t[0]) || {en:t[0]}).en.replace(/ (City|County)$/, ''))} ${t[1]}`).join(T('、', ', '))}</dd></div></dl></article>`);
+  const mxr = Math.max(...MD.gods5.map(g => g.near));
+  const ratio = MD.gods5.slice().sort((x, y) => y.ratio - x.ratio).map(g => `<li style="--c:${g.col}"><b>${T(g.zh, g.en)}</b><span class="x">${g.ratio.toFixed(1)}<small>${T('倍', '×')}</small></span><div class="two"><div><i style="width:${(g.near/mxr*44).toFixed(1)}%"></i><span>${g.near}%　${T('祂的廟周圍', 'near its temples')}</span></div><div><i style="width:${(g.all/mxr*44).toFixed(1)}%"></i><span>${g.all}%　${T('所有廟周圍', 'near all temples')}</span></div></div></li>`).join('');
+  return `<section class="ch" id="c2" style="--bg:var(--dusk);--fg:var(--paper)">${wave()}${open('c2a', `${head('c2')}
+    <h2>${T('這些神明，是從哪裡來的？', 'Where did these gods come from?')}</h2>
+    <p class="lead">${T('各間廟的主神，有文獻記載的信仰起源地，依地區來看。', 'The documented place of origin of each temple’s main god, by region.')}</p>`)}
+    <svg class="pie rv" viewBox="-100 -100 200 200" role="img" aria-label="${T('神明起源地的圓餅圖', 'Pie chart of the gods’ origins')}">${pie}<text y="2" text-anchor="middle" font-size="24" font-weight="700" fill="#F5EFE3">${NUM(tot)}</text><text y="20" text-anchor="middle" font-size="12" fill="rgba(245,239,227,.7)">${T('間廟', 'temples')}</text></svg>
+    <ol class="pielg">${MD.origin.map((r, i) => `<li><i style="--c:${cols[i]}"></i><span><b>${T(r.zh, r.en)}</b><small>${T(r.gz, r.ge)}・${NUM(r.n)} ${T('間', 'temples')}</small></span><em>${PCT(r.n, tot, 1)}</em></li>`).join('')}</ol>
+    <p class="note">${T(`這張圖只算主神起源地有記載的廟，約占全台登記寺廟的 ${S.originAbPct}%。「起源地」指信仰開始的地方，不是某群移民的家鄉。`, `The chart counts only temples whose main god has a documented origin, about ${S.originAbPct}% of all registered temples. “Origin” means where the cult began, not a migrant group’s hometown.`)}</p>
+    <h3>${T('五位起源地明確的神明', 'Five gods with a documented origin')}</h3>
+    <p class="lead">${T('祂們的信仰，各從一個地方開始；三位來自泉州一帶，一位來自漳州，一位來自廣東潮州。', 'Each cult began in one place: three around Quanzhou, one in Zhangzhou and one in Chaozhou, Guangdong.')}</p>
+    ${rail('r5', gods)}
+    <h3>${T('五位神明，一起渡海', 'Five gods, one crossing')}</h3>
+    <p class="lead">${T('線從信仰的起源地出發，連到祂在臺灣的廟；每一個小點是一間廟。', 'Lines run from where each cult began to its temples in Taiwan; each small dot is one temple.')}</p>
+    <ul class="g5" aria-label="${T('圖例：五位神明', 'Legend: the five gods')}">${MD.gods5.map(g => `<li style="--c:${g.col}"><span class="fig">${g.fig}</span><b>${T(g.zh, g.en)}</b></li>`).join('')}</ul>
+    ${map('x', 'wide')}
+    <h3>${T('1926 年，誰住在哪裡？', 'Who lived where in 1926?')}</h3>
+    <p class="lead">${T(`那一年的調查記下了每個街庄漢人居民的祖籍：泉州 ${PCT(S.p1926.q, 1)}、漳州 ${PCT(S.p1926.z, 1)}、廣東 ${PCT(S.p1926.y, 1)}。地圖上是各鄉鎮人數最多的那一個。`, `That year’s survey recorded the ancestral origin of Han residents in every town: Quanzhou ${PCT(S.p1926.q, 1)}, Zhangzhou ${PCT(S.p1926.z, 1)}, Guangdong ${PCT(S.p1926.y, 1)}. The map shows each township’s largest group.`)}</p>
+    ${map('og', 'tall')}
+    <p class="mlg"><span><i style="--c:#E0553D"></i>${T('泉州', 'Quanzhou')}</span><span><i style="--c:#E0A63A"></i>${T('漳州', 'Zhangzhou')}</span><span><i style="--c:#3FB58A"></i>${T('廣東', 'Guangdong')}</span><span><i style="--c:#6F8FD0"></i>${T('福建其他府', 'Other Fujian')}</span><span><i style="--c:#463B35"></i>${T('未調查', 'Not surveyed')}</span></p>
+    <h3>${T('神明跟著人走，但沒有那麼緊', 'Gods followed their people, but loosely')}</h3>
+    <p class="lead">${T('如果神明跟著同鄉人走，祂的廟附近應該住著比較多同鄉人。拿 1926 年的祖籍調查來比：', 'If a god followed its people, more of them should live near its temples. Using the 1926 survey of ancestral origins:')}</p>
+    <ol class="ratio rv">${ratio}</ol>
+    <p class="note">${T('數字是同鄉人占當地漢人居民的比例。倍數＝祂的廟所在鄉鎮的平均 ÷ 所有廟所在鄉鎮的平均。這是整體的傾向，不代表每間廟都由這群人所建。', 'Figures are the home group’s share of local Han residents. Ratio = the average in towns with this god’s temples ÷ the average in towns of all temples. It shows a lean, not that each temple was founded by that group.')}</p>
+    ${sum(1)}</section>`;
+}
+
+/* ---------- 03 ---------- */
+function c3(){
+  const b = S.basin, eras = [[T('1895 年以前（清代）', 'Before 1895 (Qing)'), b.pre, '#FFB454'], [T('1895–1945（日本時代）', '1895–1945 (Japanese rule)'), b.jp, '#CF7A3E'], [T('1945 年以後', 'After 1945'), b.post, '#8E5A44']];
+  const mxd = Math.max(...b.decades.map(d => d[1])), mxm = Math.max(...S.fest.perMonth);
+  const hoods = MD.hoods.map(h => { const ph = h.ph[0]; return `<article class="hood">${ph ? `<img src="${ph.src}" alt="${esc(T(ph.zh, ph.en).replace(/[。.]?\s*(攝影：|Photo: )$/, ''))}" loading="lazy"${ph.pos ? ` style="object-position:${ph.pos}"` : ''}>` : ''}<div class="in"><h4><span class="no">${MD.hoods.indexOf(h) + 1}</span>${T(...h.t)}</h4><p>${T(...h.b)}</p>
+      <ol class="tl">${h.tl.map(t => `<li><b>${t[0]}</b>${T(t[1], t[2])}</li>`).join('')}</ol>
+      <p class="so"><b>${T('所以呢', 'So what')}</b>${T(...h.so)}</p></div></article>`; });
+  return `<section class="ch" id="c3" style="--bg:var(--ember);--fg:var(--paper)">${wave()}${open('c3a', `${head('c3')}
+    <h2>${T('移民落腳之後，把廟蓋在哪裡？', 'Once settled, where did migrants build their temples?')}</h2>
+    <p class="lead">${T(`上一章看的是整個臺灣。這一章拉近鏡頭，只看臺北市與新北市的 ${NUM(b.temples)} 間廟。`, `The last chapter covered all of Taiwan. This one zooms in on the ${NUM(b.temples)} temples of Taipei and New Taipei.`)}</p>`)}
+    <h3>${T('四個街區，四種落腳的方式', 'Four neighbourhoods, four ways of settling')}</h3>
+    <p class="lead">${T('底色是 1926 年各區人數最多的祖籍，數字是下面四個故事的位置。', 'Colours show each district’s largest origin group in 1926; the numbers mark the four stories below.')}</p>
+    ${map('tp', 'wide')}
+    <p class="mlg"><span><i style="--c:#E0553D"></i>${T('泉州', 'Quanzhou')}</span><span><i style="--c:#E0A63A"></i>${T('漳州', 'Zhangzhou')}</span><span><i style="--c:#3FB58A"></i>${T('廣東', 'Guangdong')}</span><span><i style="--c:#463B35"></i>${T('未調查', 'Not surveyed')}</span></p>
+    ${rail('r4', hoods)}
+    <h3>${T('廟是什麼時候蓋的？', 'When were the temples built?')}</h3>
+    <p class="lead">${T(`兩市 ${NUM(b.folk)} 間民間信仰廟裡，${NUM(b.dated)} 間有創建年代。只有 <span class="hl">${PCT(b.pre, b.dated)}</span> 建於清代，一半以上是戰後才蓋的。`, `Of the two cities’ ${NUM(b.folk)} folk-religion temples, ${NUM(b.dated)} have a founding date. Only <span class="hl">${PCT(b.pre, b.dated)}</span> date from the Qing era; more than half were built after the war.`)}</p>
+    <div class="era rv" role="img" aria-label="${eras.map(e => e[0] + ' ' + e[1]).join('、')}">${eras.map(e => `<i style="--c:${e[2]};width:${(e[1]/b.dated*100).toFixed(2)}%"></i>`).join('')}</div>
+    <ol class="eralg">${eras.map(e => `<li><i style="--c:${e[2]}"></i><span>${e[0]}</span><b>${NUM(e[1])}</b></li>`).join('')}</ol>
+    <div class="cols rv" aria-hidden="true">${b.decades.map((d, i) => `<div><i style="--i:${i};--c:${d[0] < 1895 ? '#FFB454' : d[0] < 1945 ? '#CF7A3E' : '#8E5A44'};height:${Math.max(1, d[1]/mxd*100).toFixed(1)}%"></i></div>`).join('')}</div>
+    <div class="axis years">${[1660, 1800, 1900, 2000].map(y => `<span style="left:${((y - 1660)/10 + .5)/b.decades.length*100}%">${y}</span>`).join('')}</div>
+    <p class="note">${T('每一條是十年內創建的廟數。大多數的廟不是移民帶來的，而是跟著城市長出來的。', 'Each bar is the number of temples founded in one decade. Most temples were not brought by migrants; they grew with the city.')}</p>
+    ${open('c5a', `<h3>${T('一整年，天天有廟在辦祭典', 'Every day of the year, some temple is celebrating')}</h3>`, true)}
+    <p class="lead">${T(`兩市的廟登記了 ${NUM(S.fest.events)} 個祭典日期，分布在 <span class="hl">${S.fest.days}</span> 個農曆日子裡。最熱鬧的是農曆 ${S.fest.top.slice(0, 3).map(d => `${d[0]}/${d[1]}（${d[2]} 場）`).join('、')}。`, `Temples in the two cities registered ${NUM(S.fest.events)} festival dates, spread over <span class="hl">${S.fest.days}</span> days of the lunar year. The busiest are lunar ${S.fest.top.slice(0, 3).map(d => `${d[0]}/${d[1]} (${d[2]})`).join(', ')}.`)}</p>
+    <div class="cols rv" role="img" aria-label="${T('各農曆月份的祭典數', 'Festivals by lunar month')}">${S.fest.perMonth.map((n, i) => `<div><b style="--i:${i}">${n}</b><i style="--i:${i*2};height:${(n/mxm*82).toFixed(1)}%"></i></div>`).join('')}</div>
+    <div class="axis">${S.fest.perMonth.map((_, i) => `<span>${i + 1}</span>`).join('')}</div>
+    <p class="note">${T('橫軸是農曆月份。', 'Horizontal axis: lunar month.')}</p>
+    ${sum(2)}</section>`;
+}
+
+/* ---------- 04 ---------- */
+const FN_COL = {wealth:'#C99A2E', health:'#5E9C76', exams:'#3F63B5', travel:'#2E7F95', farm:'#7A9A3A', children:'#D9728A', bless:'#E96524', guard:'#8C5A3C', exorcism:'#B32B19', justice:'#5B4A8A', afterlife:'#6F6A66', trades:'#B5704C', any:'#C8A36A'};
+function c4(){
+  const all = MD.fnGroups.slice().sort((a, b) => b.n - a.n), tot = all.reduce((s, g) => s + g.n, 0), show = st.allFn ? all : all.slice(0, 5), mx = all[0].n, lab = k => { const g = MD.fnGroups.find(x => x.k === k); return T(g.zh, g.en); };
+  const gods = MD.gods8.map(g => `<article class="god" style="--c:var(--cinnabar)"><div class="top"><div class="fig">${g.fig}</div><div><h4>${T(g.zh, g.en)}</h4><p class="from">${T(...g.role)}</p></div></div>
+      <p class="n"><b>${NUM(g.n)}</b>${T('間廟以祂為主神', 'temples have this main god')}</p><p class="txt">${T(...g.txt)}</p>${g.fns.length ? `<div class="chips">${g.fns.map(k => `<span>${lab(k)}</span>`).join('')}</div>` : ''}</article>`);
+  return `<section class="ch light" id="c4" style="--bg:var(--sand);--fg:var(--night)">${wave()}${open('c4a', `${head('c4')}
+    <h2>${T('人們到廟裡，都求些什麼？', 'What do people ask the gods for?')}</h2>
+    <p class="lead">${T('把官方與學術來源記載的神明功能歸成 13 類之後，全台的廟最常見的是這五種。', 'Sorting the functions that official and academic sources record for each god into 13 groups, these five are the most common.')}</p>`)}
+    <ol class="hbar rv" style="margin-top:16px">${show.map((g, i) => `<li style="--i:${i*3};--c:${FN_COL[g.k]}"><div class="row"><b>${T(g.zh, g.en)}</b><span><strong>${PCT(g.n, tot, 1)}</strong>${NUM(g.n)} ${T('間', 'temples')}</span></div><div class="track"><i style="width:${(g.n/mx*100).toFixed(1)}%"></i></div></li>`).join('')}</ol>
+    <button type="button" class="more" data-allfn>${st.allFn ? T('只看前五類', 'Show the top five only') : T('看全部 13 類', 'Show all 13 groups')}</button>
+    <p class="note">${T(`百分比是各類占全部功能的比例；一間廟有好幾種功能時，每種各算一次。全台 ${PCT(S.fnSourced, S.temples)} 的廟，主神有來源記載的主要功能。功能依主祀神明判定，不是每間廟的實地觀察。`, `Percentages are each group’s share of all recorded functions; a temple with several functions counts once for each. For ${PCT(S.fnSourced, S.temples)} of Taiwan’s temples the main god has a sourced main function. Functions are assigned by main deity, not observed at each temple.`)}</p>
+    <h3>${T('認識廟裡的神明', 'Meet the gods')}</h3>
+    ${rail('r8', gods)}
+    <p class="note">${T('神明的樣子是我們畫的插圖，不是神像原貌。', 'The figures are our own illustrations, not depictions of actual statues.')}</p>
+    ${sum(3)}</section>`;
+}
+
+/* ---------- 05：找廟 ---------- */
+const ORDER = ['臺北市', '新北市', '基隆市', '桃園市', '新竹市', '新竹縣', '苗栗縣', '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '臺南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '臺東縣', '澎湖縣', '金門縣', '連江縣'];
+const COS = Math.cos(24.5*Math.PI/180), km = (a, b) => Math.hypot((a.lng - b.lng)*COS*111, (a.lat - b.lat)*111);
+let MT = null, mtP = null;
+const loadMT = () => mtP || (mtP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'temples.js'; s.onload = () => { MT = window.MT; ok(MT); }; s.onerror = () => { mtP = null; s.remove(); no(new Error('temples.js')); }; document.head.appendChild(s); }));
+const cEN = zh => (MD.counties.find(c => c.zh === zh) || {en:zh}).en, dEN = (k, n) => { const d = MT && MT.dist.find(x => x[0] === k && x[1] === n); return d && d[3] ? d[3] : n; };
+function find(loc){
+  const i = MD.wishes.indexOf(st.wish), all = MT.T.filter(t => t[8] & (1 << i)).map(t => ({name:t[0], name_en:t[1], deity:MT.D[t[2]][0], deity_en:MT.D[t[2]][1], county:MT.K[t[3]], district:MT.X[t[4]], lng:t[5], lat:t[6], address:t[7], id:t[9]}));
+  all.forEach(p => { p.d = km(p, loc); }); all.sort((a, b) => a.d - b.d);
+  const key = p => p.deity + '|' + p.county + p.district + (p.address || String(p.id)).replace(/^[^0-9]{1,4}[里村](\d+鄰)?/, ''), res = [];   /* 同一個地址、同一位主神登記兩次的廟只列一次 */
+  for(const p of all){ if(!res.some(q => key(q) === key(p))) res.push(p); if(res.length === 3) break; }
+  st.loc = loc; st.res = res;
+}
+function c5(){
+  const w = st.wish, step = !w ? 1 : st.res.length ? 3 : 2;
+  const opts = MT ? ORDER.map(c => `<optgroup label="${T(c, cEN(c))}">` + MT.dist.filter(d => d[0] === c).map(d => `<option value="${c}|${d[1]}"${st.loc && st.loc.key === c + '|' + d[1] ? ' selected' : ''}>${T(d[1], d[3] || d[1])}</option>`).join('') + '</optgroup>').join('') : '';
+  const where = st.loc ? (st.loc.label ? T(st.loc.label, st.loc.label_en) : T('你的位置', 'you')) : '';
+  return `<section class="ch light" id="c5" style="--bg:var(--paper);--fg:var(--night)">${wave()}${head('c5')}
+    <h2>${T('選一件想求的事，找離你最近的廟', 'Pick a wish and find the temple nearest to you')}</h2>
+    <ol class="steps"><li class="${step === 1 ? 'on' : ''}">1　${T('想求什麼', 'Your wish')}</li><li class="${step === 2 ? 'on' : ''}">2　${T('你在哪裡', 'Where you are')}</li><li class="${step === 3 ? 'on' : ''}">3　${T('最近的廟', 'Nearest temples')}</li></ol>
+    <div class="wish" role="group" aria-label="${T('願望', 'Wishes')}">${MD.wishes.map(q => `<button type="button" data-wish="${q.k}" aria-pressed="${w === q}" style="--c:${q.col}"><b>${T(q.zh, q.en)}</b><small><i></i>${T(`全台 ${NUM(q.n)} 間`, `${NUM(q.n)} temples`)}</small></button>`).join('')}</div>
+    ${w ? `<div class="qbox" id="q2"><h4>${T(`求「${w.zh}」，可以去拜<span class="hl">${w.top.map(t => t[0]).join('、')}</span>`, `For “${w.en}”, try <span class="hl">${w.top.map(t => t[1]).join(', ')}</span>`)}</h4>
+      <p class="note" style="margin-top:0">${T(`全台 ${NUM(w.n)} 間廟的主神，有官方或學術來源記載人們向祂求「${w.zh}」。資料只記主祀神明，廟裡一起供奉的其他神明沒有列入。`, `${NUM(w.n)} temples in Taiwan have a main god whom an official or academic source names for “${w.en}”. Only main deities are listed.`)}</p>
+      <button type="button" class="btn solid" data-geo style="width:100%;margin-top:16px">${T('用我現在的位置', 'Use my current location')}</button>
+      <p class="or">${T('位置只在你的手機上用來算距離，不會傳出去。也可以自己選：', 'Your location is used only on your phone to work out distances. Or choose a district:')}</p>
+      <select id="dist" aria-label="${T('選一個鄉鎮市區', 'Choose a district')}"><option value="">${MT ? T('選一個鄉鎮市區', 'Choose a district') : T('載入中…', 'Loading…')}</option>${opts}</select>
+      <p class="msg" role="status">${st.qmsg}</p></div>` : ''}
+    ${st.res.length ? `<div class="qbox" id="q3"><h4>${T(`離${where}最近的三間廟`, `Three temples near ${where}`)}</h4>
+      <ol class="res">${st.res.map((p, i) => `<li><span class="no">${i + 1}</span><span><b>${T(p.name.replace(/^財團法人/, ''), p.name_en || p.name)}</b><small>${esc(p.county + p.district + p.address)}</small><small>${T(`主祀${p.deity}・約 ${p.d.toFixed(1)} 公里`, `${dEN(p.county, p.district)} · ${p.deity_en} · about ${p.d.toFixed(1)} km`)}</small><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.county + p.district + p.address)}" target="_blank" rel="noopener">${T('在 Google 地圖開啟', 'Open in Google Maps')} ↗</a></span></li>`).join('')}</ol>
+      <button type="button" class="btn solid" data-lot style="width:100%;margin-top:20px">${T('領取你的祝福籤', 'Get your blessing card')}</button>
+      <p class="note">${T('功能依主神判定，不代表每間廟的實際情況。距離是直線距離。', 'Functions are assigned by main deity and may not match each temple. Distances are straight-line.')}</p></div>` : ''}
+    </section>`;
+}
+
+/* ---------- 考考你：七題，題目與解說來自電腦版 ---------- */
+const kqs = {i:0, score:0, pick:null};
+function kq(){
+  const Q = MD.kq, n = Q.length; let body;
+  if(kqs.i >= n) body = `<p class="score">${T(`答對 ${kqs.score} / ${n} 題`, `${kqs.score} / ${n} correct`)}</p><p class="lead">${T(kqs.score >= 5 ? '你已經是廟宇資料專家了！' : '回到故事再看一次，答案都在圖表裡。', kqs.score >= 5 ? 'You’re a temple-data expert!' : 'Scroll back through the story: every answer is in the charts.')}</p><button type="button" class="btn ghost" data-kq="again" style="margin-top:16px">${T('再玩一次', 'Play again')}</button>`;
+  else { const q = Q[kqs.i], d = kqs.pick;
+    body = `<p class="n">${T(`第 ${kqs.i + 1} 題，共 ${n} 題`, `Question ${kqs.i + 1} of ${n}`)}</p><h4>${T(...q.q)}</h4>
+      <div class="opts">${q.o.map((o, i) => `<button type="button" data-kq="${i}"${d != null ? ' disabled' : ''} class="${d != null ? (i === q.a ? 'ok' : i === d ? 'bad' : '') : ''}">${T(...o)}</button>`).join('')}</div>
+      <p class="exp${d == null ? ' empty' : ''}" role="status">${d != null ? `<b>${d === q.a ? T('答對了', 'Correct') : T('答錯了', 'Not quite')}</b>${T(...q.e)}` : `<b>${T('解答', 'Answer')}</b>${T('選一個答案，這裡會顯示解答與說明。', 'Pick an answer and the explanation will appear here.')}`}</p>
+      <button type="button" class="btn solid" data-kq="next" style="width:100%;margin-top:14px"${d == null ? ' disabled' : ''}>${kqs.i + 1 < n ? T('下一題', 'Next question') : T('看結果', 'See your score')}</button>`; }   /* 解答的區塊一開始就在，作答後只換內容，版面不會跳動 */
+  return `<section class="ch light kq" id="kq" style="--bg:var(--sand);--fg:var(--night);padding-top:44px">${wave()}<h2>${T('考考你', 'Test yourself')}</h2><p class="lead">${T('七個問題，答案都在前面的故事裡。', 'Seven questions. Every answer is in the story above.')}</p>${body}</section>`;
+}
+
+/* ---------- 靜態地圖：形狀由 build.js 先算好，這裡只上色 ---------- */
+let MM = null;
+const TS_PAL = ['#473C36', '#8C4A3F', '#B8503E', '#E0553D', '#3A6868', '#2F8585', '#2AA6A6', '#6B5F58'], OG_PAL = ['#463B35', '#E0553D', '#E0A63A', '#3FB58A', '#6F8FD0'];
+function mapSVG(k){
+  const towns = (m, cls, pal) => m.d.map((d, i) => `<path d="${d}" fill="${pal[cls[i]]}"/>`).join(''), svg = (m, inner, label) => `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${label}"><g stroke="rgba(33,27,24,.55)" stroke-width=".35" stroke-linejoin="round">${inner}</g></svg>`;
+  if(k === 'ts') return svg(MM.tw, towns(MM.tw, MM.tw.ts, TS_PAL), T('各鄉鎮市區廟與便利商店哪一邊多的地圖', 'Map of which is more common in each township'));
+  if(k === 'og') return svg(MM.tw, towns(MM.tw, MM.tw.og, OG_PAL), T('1926 年各鄉鎮人數最多的祖籍', 'Largest ancestral-origin group by township, 1926'));
+  if(k === 'tp') return svg(MM.tp, towns(MM.tp, MM.tp.og, OG_PAL) + MM.tp.hoods.map(h => `<g class="pin"><circle cx="${h.x}" cy="${h.y}" r="9"/><text x="${h.x}" y="${h.y + 4}">${h.n}</text></g>`).join(''), T('臺北市與新北市的行政區，標出四個街區', 'Districts of Taipei and New Taipei with the four neighbourhoods marked'));
+  const m = MM.x, lbl = T('五位神明從起源地到臺灣各間廟的路線', 'Routes of the five gods from their origins to each temple in Taiwan');
+  /* 三層疊在一起：陸地（SVG）、每間廟一條線（canvas）、地名（SVG） */
+  return `<div class="xmap" style="aspect-ratio:${m.w}/${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${lbl}"><path d="${m.cn}" fill="#5A4539"/><path d="${m.isl}" fill="#5A4539"/><path d="${m.tw}" fill="#7A5946"/></svg><canvas aria-hidden="true"></canvas><svg viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true">${m.labs.map(l => `<text x="${l[0]}" y="${l[1]}" text-anchor="middle">${T(l[2], l[3])}</text>`).join('')}</svg></div>`;
+}
+/* 渡海圖：每位神明的廟每三間畫一條線（全部畫太密），廟的位置則全部點出來。
+   進到畫面時線先畫出來，之後有幾個光點沿著線從起源地漂向臺灣，一直循環；離開畫面就停 */
+const X_STEP = 3, quad = (o, p, i) => { const d = Math.hypot(p[0] - o[0], p[1] - o[1]); return [(o[0] + p[0])/2, Math.min(o[1], p[1]) - d*(.1 + ((i*37)%100)/100*.26)]; };
+function drawX(el, k, base){
+  const cv = base || el.querySelector('canvas'); if(!cv) return; const m = MM.x, g = cv.getContext('2d'), sc = cv.width/m.w;
+  g.setTransform(sc, 0, 0, sc, 0, 0); g.clearRect(0, 0, m.w, m.h); g.globalCompositeOperation = 'source-over'; g.lineCap = 'round';   /* 線用一般的疊色：用加亮的話，線密的地方會糊成一片白 */
+  m.arcs.forEach(a => { const P = m.pts[a.id] || [], n = Math.ceil(P.length*k), o = a.o;
+    g.strokeStyle = a.col; g.lineWidth = .6; g.globalAlpha = .42; g.beginPath();
+    for(let i = 0; i < n; i += X_STEP){ const p = P[i], c = quad(o, p, i); g.moveTo(o[0], o[1]); g.quadraticCurveTo(c[0], c[1], p[0], p[1]); }
+    g.stroke();
+    g.globalAlpha = .8; g.fillStyle = a.col; g.beginPath(); for(let i = 0; i < n; i++){ const p = P[i]; g.moveTo(p[0] + .8, p[1]); g.arc(p[0], p[1], .8, 0, 6.2832); } g.fill();
+  });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+  m.arcs.forEach(a => { const o = a.o, gr = g.createRadialGradient(o[0], o[1], 0, o[0], o[1], 13); gr.addColorStop(0, 'rgba(255,244,214,.95)'); gr.addColorStop(.22, a.col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = Math.min(1, k*3); g.beginPath(); g.arc(o[0], o[1], 13, 0, 6.2832); g.fill(); });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+function sizeX(el){ const cv = el.querySelector('canvas'), r = cv.getBoundingClientRect(), dpr = Math.min(2.5, devicePixelRatio || 1), W = Math.round(r.width*dpr), H = Math.round(r.height*dpr); if(!W) return false; if(cv.width !== W){ cv.width = W; cv.height = H; } return true; }
+function playX(el){
+  if(!MM || !el.querySelector('canvas') || el.__played || !sizeX(el)) return; el.__played = 1;
+  const cv = el.querySelector('canvas'), m = MM.x, base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; drawX(el, 1, base);
+  if(reduce){ drawX(el, 1); return; }
+  /* 光點：每位神明幾顆，各自沿著一條線走，走完換下一條 */
+  const dots = []; m.arcs.forEach(a => { const P = m.pts[a.id] || [], n = Math.max(3, Math.round(P.length/45)); for(let j = 0; j < n; j++) dots.push({a, i:(j*53*X_STEP)%Math.max(1, P.length - P.length%X_STEP || P.length), t:j/n, v:.16 + (j%4)*.035}); });
+  const t0 = performance.now(), tok = el.__tok = (el.__tok || 0) + 1; let last = t0;
+  (function f(now){
+    if(!el.isConnected || el.__tok !== tok || cv !== el.querySelector('canvas')) return;   /* 換語言或重畫之後，舊的這一輪就停 */
+    if(el.__vis === false){ last = now; return void setTimeout(() => requestAnimationFrame(f), 400); }
+    const dt = Math.min(.05, (now - last)/1000); last = now; const k = Math.min(1, (now - t0)/2000), g = cv.getContext('2d'), sc = cv.width/m.w;
+    if(k < 1) drawX(el, 1 - Math.pow(1 - k, 2.2)); else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(base, 0, 0); }
+    if(k > .5){
+      g.setTransform(sc, 0, 0, sc, 0, 0); g.globalCompositeOperation = 'lighter';
+      dots.forEach(d => { const P = m.pts[d.a.id]; d.t += d.v*dt; if(d.t >= 1){ d.t = 0; d.i = (d.i + 7*X_STEP)%P.length; d.i -= d.i%X_STEP; } const o = d.a.o, p = P[d.i], c = quad(o, p, d.i);
+        for(let s = 0; s < 5; s++){ const u = Math.max(0, d.t - s*.018), w = 1 - u, x = w*w*o[0] + 2*w*u*c[0] + u*u*p[0], y = w*w*o[1] + 2*w*u*c[1] + u*u*p[1]; g.globalAlpha = (1 - s/5)*Math.sin(Math.PI*Math.min(1, d.t*1.02))*.95; g.fillStyle = s ? d.a.col : '#FFF4D6'; g.beginPath(); g.arc(x, y, s ? 1.3 - s*.18 : 1.5, 0, 6.2832); g.fill(); } });
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+    requestAnimationFrame(f);
+  })(t0);
+}
+const xVis = new IntersectionObserver(es => es.forEach(e => { e.target.__vis = e.isIntersecting; }), {rootMargin:'60px 0px'});
+{ let w0 = innerWidth; addEventListener('resize', () => { if(innerWidth === w0) return; w0 = innerWidth;   /* 手機捲動時網址列收合也會觸發 resize，寬度沒變就不重畫 */
+  document.querySelectorAll('.map[data-map="x"]').forEach(el => { if(!el.__played) return; el.__played = 0; el.innerHTML = mapSVG('x'); playX(el); }); }); }
+function maps(){ if(!MM) return; document.querySelectorAll('.map[data-map]').forEach(el => { if(el.dataset.lang === LANG) return; el.innerHTML = mapSVG(el.dataset.map); el.dataset.lang = LANG; if(el.dataset.map === 'x'){ el.__played = 0; xVis.observe(el); if(el.classList.contains('in')) playX(el); } }); }
+{ const s = document.createElement('script'); s.src = 'maps.js'; s.onload = () => { MM = window.MM; maps(); }; s.onerror = () => document.querySelectorAll('.map .wait').forEach(p => { p.textContent = T('地圖沒有載入成功，重新整理頁面再試一次。', 'The map did not load. Reload the page to try again.'); }); document.head.appendChild(s); }
+
+/* ---------- 最後 ---------- */
+function fin(){
+  const team = '<h3 class="fin-h">' + MD.fin.split('<h3 class="fin-h">')[1], L = (zh, en, url) => `<a href="${url}" target="_blank" rel="noopener">${T(zh, en)}</a>`;
+  const pic = k => { const a = MD.art[k]; return `${T('底圖：', 'Background image: ')}${T(...a.cap)}${T('・', ' · ')}${L('維基共享資源', 'Wikimedia Commons', a.page)}`; };
+  const MOI = L('內政部全國宗教資訊系統的寺廟登記', 'Ministry of the Interior, national religion database: temple register', 'https://data.gov.tw/dataset/8203'), SURVEY = T('臺灣總督官房調查課《臺灣在籍漢民族鄉貫別調查》，1928', 'Government-General of Taiwan, Survey of Registered Han Residents by Ancestral Origin, 1928'), TOWN = L('國土測繪中心鄉鎮市區界線', 'NLSC township boundaries', 'https://data.gov.tw/dataset/7441');
+  const C = [
+    ['c1', [`${T('廟：', 'Temples: ')}${MOI}${T('，依登記地址歸入縣市與鄉鎮市區', ', counted by registered address')}`,
+      `${T('便利商店：', 'Stores: ')}${L('經濟部全國 5 大超商資料集', 'Ministry of Economic Affairs, five major convenience-store chains', 'https://data.gov.tw/dataset/32086')}${T('（四大超商門市）', ' (stores of the four big chains)')}`,
+      `${T('地圖：', 'Map: ')}${TOWN}`, pic('c1a')]],
+    ['c2', [`${T('各間廟的主神：', 'Main god of each temple: ')}${MOI}${T('；起源地由本團隊依主神判定，每位神明採一筆文獻或官方來源', '; origins assigned by our team per main god, one documentary or official source each')}`,
+      ...MD.gods5.map(g => `${T(g.zh, g.en)}${T('：', ': ')}${T(...g.cite)}`),
+      `${T('1926 年的祖籍：', '1926 ancestral origins: ')}${SURVEY}`, `${T('地圖：', 'Maps: ')}${TOWN}`, pic('c2a')]],
+    ['c3', [`${T('廟與創建年代：', 'Temples and founding dates: ')}${MOI}${T('；', '; ')}${L('臺北市民政局已立案宗教團體點位資料', 'Taipei City registered religious groups', 'https://data.gov.tw/dataset/121141')}${T('；', '; ')}${L('新北市民政局寺廟資料', 'New Taipei City temple data', 'https://data.gov.tw/dataset/122928')}`,
+      `${T('街區的歷史：', 'Neighbourhood histories: ')}${L('文化部文化資產局古蹟資料', 'Bureau of Cultural Heritage monument records', 'https://data.gov.tw/dataset/6246')}${T('；《續修臺北市志．卷六》，2015', '; Taipei City Gazetteer, vol. 6, 2015')}`,
+      `${T('各區居民的祖籍：', 'Residents’ origins by district: ')}${SURVEY}`,
+      `${T('祭典：', 'Festivals: ')}${L('內政部全國宗教資訊系統的慶（祭）典登記', 'Ministry of the Interior register of temple festivals', 'https://data.gov.tw/dataset/8209')}`,
+      ...MD.hoods.filter(h => h.ph[0]).map(h => { const ph = h.ph[0]; return `${T('照片：', 'Photo: ')}${T(ph.zh, ph.en)}${ph.pg ? `<a href="${ph.pg}" target="_blank" rel="noopener">${esc(ph.by)}</a>` : esc(ph.by)}`; }),
+      pic('c3a'), pic('c5a')]],
+    ['c4', [`${T('神明的功能：', 'Functions of the gods: ')}${T('內政部《宗教知識+》與其他官方、學術來源；13 類是本團隊的歸類，依主祀神明判定', 'Ministry of the Interior religion encyclopedia and other official or academic sources; the 13 groups are our own, assigned by main deity')}`,
+      `${T('神明插圖：本團隊繪製', 'Illustrations of the gods: drawn by our team')}`, pic('c4a')]],
+    ['c5', [`${T('最近的廟：', 'Nearest temples: ')}${MOI}${T('；只列主神有來源記載這項功能的廟，距離是直線距離', '; only temples whose main god has a sourced function are listed, and distances are straight-line')}`,
+      `${T('祝福籤：本團隊撰寫的文化祝福籤，不是廟裡正式的籤詩', 'Blessing cards: written by our team as cultural blessings, not official temple fortunes')}`]]
+  ];
+  return `<section class="ch light fin" id="fin" style="--bg:var(--paper);--fg:var(--night);padding-top:40px">${wave()}
+    <h2>${T('團隊資訊與資料來源', 'Team and data sources')}</h2>${team}
+    <h3 class="fin-h">${T('資料來源', 'Data sources')}</h3>
+    <p class="fin-p">${T('依章節順序排列；每個數字都由公開資料計算而來。', 'Listed by chapter. Every number is computed from public data.')}</p>
+    ${C.map(([id, items]) => `<div class="src-ch"><h4><b>${CH.find(c => c[0] === id)[1]}</b>${T(...chTitle[id])}</h4><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}
+    <p class="note" style="margin-top:28px">${T('資料更新日期', 'Data built')} ${MD.built}</p></section>`;
+}
+
+/* ---------- 畫出整頁 ---------- */
+function nav(){ $('nav').innerHTML = '<i class="prog"></i>' + CH.map(c => `<a href="#${c[0]}" data-ch="${c[0]}"><b>${c[1]}</b>${T(c[2], c[3])}</a>`).join(''); spy(); }
+function tails(){   /* 中文段落的最後一行不要只剩一兩個字 */
+  if(LANG === 'en') return;
+  document.querySelectorAll('#app p,#app h2,#app h3,#app h4').forEach(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, last = null; while((n = w.nextNode())) if(n.data.trim()) last = n; if(!last || el.textContent.trim().length < 16 || last.parentElement.classList.contains('nw')) return; const end = last.data.replace(/\s+$/, '').length; if(end < 8) return; const t = last.splitText(end - 5), sp = document.createElement('span'); sp.className = 'nw'; t.parentNode.insertBefore(sp, t); sp.appendChild(t); });
+}
+/* 把每一章的內容分段：遇到章節開頭的底圖、小標、小結、找廟的每一步，就開始新的一段 */
+function blocks(root){
+  (root || document).querySelectorAll('section.ch:not(.fin)').forEach(sec => { if(sec.__blk) return; sec.__blk = 1;
+    const group = box => { let cur = null; [...box.children].forEach(el => {
+      if(el.matches('svg.wave')) return;
+      if(el.matches('.answer')){ cur = null; group(el); return; }
+      if(!cur || el.matches('h3,.open,.sum,.qbox')){ cur = document.createElement('div'); cur.className = 'blk' + (el.matches('.open') ? ' b-open' : el.matches('.sum') ? ' b-sum' : ''); box.insertBefore(cur, el); }
+      cur.appendChild(el); }); };
+    group(sec); const first = sec.querySelector(':scope > .blk'); if(first && first.classList.contains('b-open')) sec.classList.add('top-open'); });
+}
+function part(id, fn){ const old = $(id); const tmp = document.createElement('div'); tmp.innerHTML = fn(); old.replaceWith(tmp.firstElementChild); blocks(); rails(); tails(); maps(); motion(); }
+function render(){
+  document.documentElement.dataset.lang = LANG; document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant'; document.title = T('神明住在哪裡？', 'Where Do the Gods Live?');
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === LANG));
+  $('app').innerHTML = cover() + c1() + c2() + c3() + c4() + c5() + kq() + fin();
+  blocks(); nav(); rails(); tails(); maps(); motion();
+}
+function rails(){
+  document.querySelectorAll('.rail').forEach(r => { if(r.__on) return; r.__on = 1; const dots = document.querySelector(`.dots[data-for="${r.id}"]`); let t = 0;
+    r.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => { const w = r.firstElementChild.getBoundingClientRect().width + 12, i = Math.round(r.scrollLeft/w); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === i)); }); }, {passive:true}); });
+}
+/* 進到畫面才播放的效果，和只在看得到時才流動的浪 */
+const seen = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); if(e.target.dataset.map === 'x') playX(e.target); } }), {rootMargin:'0px 0px -12% 0px', threshold:.12});
+const flow = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('run', e.isIntersecting && !reduce)), {rootMargin:'80px 0px'});
+function motion(){ document.querySelectorAll('.rv:not(.in),.map:not(.in)').forEach(el => { if(!el.__ob){ el.__ob = 1; seen.observe(el); } }); document.querySelectorAll('.wave').forEach(el => { if(!el.__ob){ el.__ob = 1; flow.observe(el); } }); }
+function countUp(){ if(reduce) return; document.querySelectorAll('#ans .versus b').forEach(b => { const to = +b.textContent.replace(/,/g, ''), t0 = performance.now(); (function f(now){ const k = Math.min(1, (now - t0)/900), e = 1 - Math.pow(1 - k, 3); b.textContent = NUM(Math.round(to*e)); if(k < 1) requestAnimationFrame(f); })(t0); }); }
+{ let t = 0; addEventListener('scroll', () => { if(t) return; t = requestAnimationFrame(() => { t = 0; const p = document.querySelector('#nav .prog'); if(p) p.style.transform = 'scaleX(' + Math.min(1, scrollY/Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4) + ')'; }); }, {passive:true}); }
+let io = null;
+function spy(){ if(io) io.disconnect(); io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.dataset.ch === (e.target.id === 'fin' ? 'c5' : e.target.id === 'top' ? '' : e.target.id))); }), {rootMargin:'-45% 0px -50% 0px'}); ['top', ...CH.map(c => c[0]), 'fin'].forEach(id => { const el = $(id); if(el) io.observe(el); }); }
+const jump = (id, block) => { const el = $(id); if(el) el.scrollIntoView({behavior:reduce ? 'auto' : 'smooth', block:block || 'start'}); };
+
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.dataset.set === LANG) return;
+  const y = scrollY/Math.max(1, document.documentElement.scrollHeight); LANG = b.dataset.set; render(); if($('lot').hidden === false) drawLot(); scrollTo(0, y*document.documentElement.scrollHeight); });
+$('app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.g || b.hasAttribute('data-skip')){ st.guess = b.dataset.g || null; st.fresh = !st.shown; st.shown = true; part('c1', c1); st.fresh = false; spy(); countUp(); requestAnimationFrame(() => jump('ans')); }
+  else if(b.dataset.sort){ st.sort = b.dataset.sort; part('c1', c1); spy(); }
+  else if(b.hasAttribute('data-allfn')){ st.allFn = !st.allFn; const y = scrollY; part('c4', c4); spy(); scrollTo(0, y); }
+  else if(b.dataset.wish){ st.wish = MD.wishes.find(q => q.k === b.dataset.wish); st.res = []; st.loc = null; st.qmsg = ''; part('c5', c5); spy(); requestAnimationFrame(() => jump('q2')); loadMT().then(() => { if(st.wish && !st.res.length){ const y = scrollY; part('c5', c5); spy(); scrollTo(0, y); } }, () => { st.qmsg = T('寺廟資料沒有載入成功，請重新整理頁面。', 'The temple data did not load. Please reload the page.'); part('c5', c5); spy(); }); }
+  else if(b.hasAttribute('data-geo')){
+    const say = m => { st.qmsg = m; const el = document.querySelector('#q2 .msg'); if(el) el.textContent = m; };
+    if(!navigator.geolocation) return say(T('這台裝置不提供位置，請改選鄉鎮市區。', 'Location is not available on this device. Please choose a district.'));
+    say(T('正在取得位置…', 'Getting your location…'));
+    navigator.geolocation.getCurrentPosition(pos => loadMT().then(() => { find({lng:pos.coords.longitude, lat:pos.coords.latitude}); st.qmsg = ''; part('c5', c5); spy(); requestAnimationFrame(() => jump('q3')); }), () => say(T('沒有取得位置（可能沒有允許）。請改選鄉鎮市區。', 'Could not get your location (permission may be off). Please choose a district.')), {timeout:8000, maximumAge:600000});
+  }
+  else if(b.hasAttribute('data-lot')) openLot();
+  else if(b.dataset.kq){ const v = b.dataset.kq, y = scrollY; if(v === 'again'){ kqs.i = 0; kqs.score = 0; kqs.pick = null; } else if(v === 'next'){ if(kqs.pick == null) return; kqs.i++; kqs.pick = null; } else if(kqs.pick == null){ kqs.pick = +v; if(kqs.pick === MD.kq[kqs.i].a) kqs.score++; } part('kq', kq); scrollTo(0, y); }
+});
+$('app').addEventListener('change', e => { if(e.target.id !== 'dist' || !e.target.value || !MT) return; const [c, n] = e.target.value.split('|'), d = MT.dist.find(x => x[0] === c && x[1] === n); find({lng:d[4], lat:d[5], key:e.target.value, label:c + n, label_en:d[3] || n}); st.qmsg = ''; part('c5', c5); spy(); requestAnimationFrame(() => jump('q3')); });
+
+/* ---------- 祝福籤：畫法和電腦版相同，正面是籤詩與最近的三間廟，背面是籤意與祝福 ---------- */
+let artP = null, tok = 0;
+const loadArt = () => artP || (artP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../img/lots.js'; s.onload = () => ok(window.LOT_ART); s.onerror = () => { artP = null; s.remove(); no(new Error('lots.js')); }; document.head.appendChild(s); }));
+const CREAM = '#F7E9D0', RED = '#9A3527', INK = '#4A3328';
+function openLot(){
+  const el = $('lot'), w = st.wish, L = w.lot, e = LANG === 'en' ? 1 : 0;
+  el.innerHTML = `<img class="lantern" src="../img/art_lantern.webp" alt=""><button type="button" class="back" data-close><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10.5 4.5 3 12l7.5 7.5 1.8-1.8L7.9 13.3H21v-2.6H7.9l4.4-4.4z" fill="currentColor"/></svg>${T('返回', 'Back')}</button>
+    <p class="k">${T(w.zh, w.en)}${T('・', ' · ')}${L.g[e]}</p><h2>${L.w[e].slice(0, e ? L.h : 2).join('<br>')}</h2>
+    <div class="cardwrap"><button type="button" class="card" id="lotCard" aria-label="${T('翻面', 'Turn the card over')}"><canvas id="lotF" width="900" height="2500"></canvas><canvas id="lotB" width="900" height="2500"></canvas></button></div>
+    <button type="button" class="flip" id="lotFlip">${T('翻看背面', 'See the back')}</button>
+    <button type="button" class="btn dl" id="lotDl" disabled>${T('下載祝福籤（正反面）', 'Download the card (both sides)')}</button><p class="lmsg" id="lotMsg" role="status"></p>
+    <p class="fine">${T('文化祝福籤，不是廟裡正式的籤詩。籤上的神明代表你的願望；三間廟依主祀神明挑選，距離是直線距離。', 'A cultural blessing, not an official temple fortune. The god stands for your wish; the three temples are picked by main deity, and distances are straight-line.')}</p>`;
+  el.hidden = false; el.scrollTop = 0; document.body.style.overflow = 'hidden';
+  drawLot(true);
+}
+function closeLot(){ $('lot').hidden = true; document.body.style.overflow = ''; }
+async function drawLot(spin){
+  const F = $('lotF'), B = $('lotB'); if(!F) return; const my = ++tok, card = $('lotCard'), L = st.wish.lot, en = LANG === 'en', e = en ? 1 : 0;
+  const font = (w, px) => `${w} ${px}px ${en ? '"Source Serif 4","Noto Serif TC",Georgia,serif' : '"Noto Serif TC","Songti TC","PMingLiU",serif'}`;
+  const line = (g, t, y, w, px, c, max = 800) => { let s = px; g.font = font(w, s); while(g.measureText(t).width > max && s > 22) g.font = font(w, --s); g.fillStyle = c; g.fillText(t, 450, y); };
+  const body = g => { g.fillStyle = CREAM; g.beginPath(); g.moveTo(18, 1070); g.lineTo(882, 1070); g.lineTo(882, 2414); g.arcTo(882, 2482, 814, 2482, 68); g.lineTo(86, 2482); g.arcTo(18, 2482, 18, 2414, 68); g.closePath(); g.fill(); };
+  const spaced = (g, v) => { if('letterSpacing' in g) g.letterSpacing = v; };
+  const where = st.loc.label ? T(st.loc.label, st.loc.label_en) : '', near = en ? `Three temples near ${where || 'you'}` : `離${where || '你'}最近的三間廟`;
+  const rows = st.res.map(p => ({n:en ? p.name_en || p.name : p.name.replace(/^財團法人/, ''), a:p.county + p.district + p.address, d:en ? `${dEN(p.county, p.district)} · ${p.deity_en} · about ${p.d.toFixed(1)} km` : `主祀${p.deity}・約 ${p.d.toFixed(1)} 公里`}));
+  if(spin && !reduce) card.style.opacity = '0';
+  try{
+    const art = await loadArt(), im = new Image(); im.src = art[st.wish.k]; await im.decode();
+    const all = [L.g[e], L.n[e], ...L.p[e], ...L.m[e], ...L.w[e], near, ...rows.flatMap(r => [r.n, r.a, r.d]), '信仰印記籤意給你的祝福神明住在哪裡文化祝福籤・非正式廟籤'].join('');
+    try{ await Promise.all([500, 700].flatMap(w => ['"Noto Serif TC"', '"Source Serif 4"'].map(f => document.fonts.load(`${w} 40px ${f}`, all)))); }catch(err){}
+    if(my !== tok) return;
+    const f = F.getContext('2d'), b = B.getContext('2d');
+    for(const g of [f, b]){ g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 900, 2500); g.textAlign = 'center'; g.drawImage(im, 0, 0); }
+    b.globalCompositeOperation = 'source-in'; b.fillStyle = CREAM; b.fillRect(0, 0, 900, 2500); b.globalCompositeOperation = 'source-over';
+    body(f); body(b);
+    spaced(f, en ? '8px' : '20px'); line(f, en ? 'FAITH KEEPSAKE' : '信仰印記', 1150, 500, en ? 28 : 36, RED); spaced(f, '0px');
+    if(en){ line(f, L.g[1], 1230, 700, 70, RED); line(f, L.n[1], 1292, 500, 44, RED); } else line(f, `${L.g[0]}・${L.n[0]}`, 1262, 700, 80, RED);
+    spaced(f, en ? '0px' : '8px'); L.p[e].forEach((t, i) => line(f, t, 1395 + i*88, 500, en ? 44 : 56, RED, 790)); spaced(f, '0px');
+    f.fillStyle = 'rgba(154,53,39,.45)'; f.fillRect(90, 1712, 720, 2);
+    line(f, near, 1782, 700, 44, RED);
+    rows.forEach((r, i) => { const y = 1866 + i*178; line(f, r.n, y, 700, 46, INK, 780); line(f, r.a, y + 50, 500, 34, INK, 790); line(f, r.d, y + 94, 500, 30, 'rgba(74,51,40,.85)', 790); });
+    const foot = g => line(g, en ? 'Where Do the Gods Live?' : '神明住在哪裡', 2446, 500, 36, RED); foot(f);
+    line(b, en ? 'Meaning' : '籤意', 1120, 700, 70, RED); L.m[e].forEach((t, i) => line(b, t, 1240 + i*86, 500, en ? 46 : 50, INK));
+    line(b, en ? 'A wish for you' : '給你的祝福', 1700, 700, 70, RED); L.w[e].forEach((t, i) => line(b, t, 1820 + i*86, 500, en ? 46 : 50, INK));
+    line(b, en ? 'Cultural blessing · Not an official temple fortune' : '文化祝福籤・非正式廟籤', 2376, 500, 30, RED); foot(b);
+    $('lotDl').disabled = false; card.style.opacity = '';
+    if(spin && !reduce && F.animate){   /* 籤轉著圈出現，最後停在正面 */
+      const o = {duration:2400, easing:'cubic-bezier(.12,.6,.2,1)'};
+      card.animate([{transform:'translateY(40px) scale(.5)', opacity:0}, {opacity:1, offset:.15}, {transform:'none', opacity:1}], o);
+      F.animate([{transform:'rotateY(-1440deg)'}, {transform:'rotateY(0deg)'}], o); B.animate([{transform:'rotateY(-1260deg)'}, {transform:'rotateY(180deg)'}], o);
+    }
+  }catch(err){ card.style.opacity = ''; $('lotMsg').textContent = T('籤的圖像沒有載入成功，請返回後再開一次。', 'The card image did not load. Please go back and open it again.'); }
+}
+/* 下載：在 claude.ai 上要透過平台的 downloads 功能。網頁被包在別的網站的框架裡、又拿不到這個功能時，下載連結會沒有反應，所以直接把圖顯示出來讓人長按儲存 */
+const inClaude = !!(window.claude && window.claude.use), saver = inClaude ? window.claude.use('downloads').catch(() => null) : null;
+const framed = window.self !== window.top && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+$('lot').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.hasAttribute('data-close')) return closeLot();
+  if(b.id === 'lotCard' || b.id === 'lotFlip'){ const c = $('lotCard'); c.classList.toggle('back'); $('lotFlip').textContent = c.classList.contains('back') ? T('翻回正面', 'Turn to the front') : T('翻看背面', 'See the back'); return; }
+  if(b.id === 'lotDl'){   /* 正面與背面並排在同一張圖上 */
+    const c = document.createElement('canvas'), msg = $('lotMsg'); c.width = 1980; c.height = 2620; const g = c.getContext('2d'); g.fillStyle = '#3A2A21'; g.fillRect(0, 0, 1980, 2620); g.drawImage($('lotF'), 60, 60); g.drawImage($('lotB'), 1020, 60);
+    const name = T(`祝福籤_${st.wish.zh}.png`, `blessing-card_${st.wish.k}.png`); msg.textContent = T('準備中…', 'Preparing…');
+    b.disabled = true;
+    c.toBlob(async bl => {
+      try{
+        if(!bl){ msg.textContent = T('圖檔沒有產生成功，請再按一次。', 'The image could not be made. Please try again.'); return; }
+        const show = text => { const im = new Image(); msg.textContent = text; im.alt = T('祝福籤', 'Blessing card'); im.src = URL.createObjectURL(bl); msg.appendChild(im); };
+        const hold = () => show(T('這裡不能直接下載，請長按下面的圖片，再選「儲存圖片」。', 'Direct download isn’t available here. Long-press the image below and choose “Save image”.'));
+        if(inClaude){
+          try{
+            const dl = await Promise.race([saver, new Promise(r => setTimeout(r, 8000, null))]);
+            if(!dl) return hold();
+            await dl.save({filename:name, data:bl}); msg.textContent = T('已下載。', 'Downloaded.');
+          }catch(err){
+            const code = err && err.code;
+            if(code === 'declined') msg.textContent = T('已取消下載。', 'Download cancelled.');
+            else if(code === 'rate_limited') msg.textContent = T('下載太頻繁，請稍等一下再試。', 'Too many downloads. Please wait a moment and try again.');
+            else hold();
+          }
+          return;
+        }
+        if(framed) return hold();
+        const file = new File([bl], name, {type:'image/png'});
+        /* 手機上優先用系統的分享選單，可以直接存到相簿或傳給朋友；不支援時改用一般下載，再不行就把圖顯示出來讓人長按儲存 */
+        try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:T('祝福籤', 'Blessing card')}); msg.textContent = ''; return; } }catch(err){ if(err && err.name === 'AbortError'){ msg.textContent = ''; return; } }
+        try{ const a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); show(T('已下載。找不到檔案的話，長按下面的圖片也可以儲存。', 'Downloaded. If you cannot find the file, long-press the image below to save it.')); }catch(err){ hold(); }
+      }finally{ b.disabled = false; }
+    }, 'image/png');
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>

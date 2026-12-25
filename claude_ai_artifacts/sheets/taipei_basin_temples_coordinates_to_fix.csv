@@ -1,0 +1,15 @@
+﻿#,Temple,Address,Coordinates,Latitude,Google Maps link,Result,Hint,Record ID
+1,妙僊山聖慈宮,新北市五股區民義路二段37號之34,"25.101914022196148, 121.4108782503047",,https://maps.app.goo.gl/TN97UFBp7WRGwheS6,,"Same mountain road as #2–4; house numbers differ, so expect separate points",1747780
+2,仙台山五股北極殿,新北市五股區民義路二段37號之6,"25.100743069885258, 121.4135578378813",,,,"Same mountain road as #1, #3, #4",1753614
+3,五福佛山承願寺,新北市五股區民義路二段37號之66,"25.099633878138263, 121.41012528968095",,,,"Same mountain road as #1, #2, #4",1754242
+4,靜心院,新北市五股區民義路二段37號之58,"25.048675373408695, 121.59375048752496",,,,Same mountain road as #1–3,1772542
+5,朝聖宮,新北市五股區民義路一段115號,"25.087205579173876, 121.43334935313443",,,,,1753765
+6,五股聖天宮,新北市五股區民義路一段51號,"25.08578094819757, 121.43520590895574",,,,,1770007
+7,淡水福德廟府,新北市淡水區新民街一段136號,"25.189222427450787, 121.42768745499006",,,,,1750196
+8,淡水行忠宮,新北市淡水區新民街一段80號,"25.18628639881912, 121.42975035313833",,,,,1751308
+9,靈光寺,新北市板橋區溪崑二街73巷1之1號,"23.97579135053361, 120.845372183788",,,,"Next to #10. If both are in the same building, choose ""Same building""",1755342
+10,福安宮,新北市板橋區溪崑二街73巷1號（右邊）,"24.990445943691185, 121.4280769242956",,,,"Next to #9; official address says ""to the right""",1772650
+11,顯應祖師廟,新北市新店區寶慶路32巷5弄5號,"24.987577170216273, 121.54338950656954",,,,"Possible duplicate of #12. If Google shows only one temple, choose ""Only one temple found""",1762359
+12,大坪林顯應祖師廟,新北市新店區寶慶街32巷5弄5號,same one,,,,Possible duplicate of #11,1816488
+13,聖南寺,新北市雙溪區牡丹里聖南30號,"25.049496108450946, 121.85522673039421",,,,"Possible duplicate of #14. If Google shows only one temple, choose ""Only one temple found""",1748831
+14,興道山聖南寺,新北市雙溪區牡丹里聖南30號之1,same one,,,,Possible duplicate of #13,1759388

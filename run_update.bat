@@ -17,7 +17,6 @@ echo [4/4] 整理故事網站資料（11_build_story_data.py）...
 echo.
 echo 完成！雙擊 start_preview.bat 開預覽伺服器，再開瀏覽器：
 echo   故事網站 http://localhost:8765/
-echo   3D 預覽 http://localhost:8765/3d.html
 pause
 exit /b 0
 :fail
